@@ -253,7 +253,7 @@ const ROMAN=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,r])=>{w
 function arkhelys(){
   const NIGHT='#060912',s=stage(.2,[26,62]);s.background=new T.Color(NIGHT);s.fog.color.set(NIGHT);
   s.add(new T.HemisphereLight('#7d88a8','#08080c',.32));sun(s,'#ffe9cf',2.3,[-17,15,9],19);
-  const pourpre=new T.Color('#8248c4'),bronze=new T.Color('#c39a5c'),egee=new T.Color('#7fa9bd'),white=new T.Color('#ffffff');
+  const pourpre=new T.Color('#8248c4'),bronze=new T.Color('#c39a5c'),egee=new T.Color('#4fa9d2'),white=new T.Color('#ffffff');
   const mBronze=mat('#b08a52',{metalness:.95,roughness:.38}),mMarble=mat('#ffffff',{roughness:.42,map:tex(marble(512,512,'#c9c5bf','#6b6660',14)[0])});
   const add=(g,m,sh=true)=>{const o=new T.Mesh(g,m);o.castShadow=sh;o.receiveShadow=true;s.add(o);return o};
   const inst=(g,n,m)=>{const i=new T.InstancedMesh(g,m,n);i.castShadow=i.receiveShadow=true;i.frustumCulled=false;s.add(i);return i};
@@ -281,52 +281,75 @@ function arkhelys(){
     ag.lineWidth=2;ag.strokeStyle='#b8935a';ag.strokeRect(x+13,y+13,cw-26,ch-26);ag.font="600 54px 'Cormorant Garamond',Georgia,serif";ag.fillStyle='#d8b57c';ag.fillText(ROMAN(i+1),x+cw/2,y+ch/2,cw-44);
     const g=new T.PlaneGeometry(1.17,2.37),u=g.attributes.uv;for(let j=0;j<4;j++)u.setXY(j,(x+u.getX(j)*cw)/1536,1-(y+(1-u.getY(j))*ch)/1024);g.rotateX(-Math.PI/2);g.translate(0,.036,0);
     return{g,x:Math.cos(a)*8.7,z:Math.sin(a)*8.7,a}});
-  const faceT=tex(ac),hotM=mat('#ffffff',{map:faceT,roughness:.55,emissive:'#5a2496',emissiveIntensity:0}),faceM=mat('#ffffff',{map:faceT,roughness:.55});
+  const faceT=tex(ac),hotM=mat('#ffffff',{map:faceT,roughness:.55,emissive:'#ffffff',emissiveIntensity:0}),faceM=mat('#ffffff',{map:faceT,roughness:.55});
   const iF=inst(new T.BoxGeometry(1.2,.07,2.4),27,mat('#ffffff',{metalness:.6,roughness:.35}));
   cards.forEach((c,i)=>{c.m=add(c.g,i===HOT?hotM:faceM,false)});
   const halo=new T.PointLight('#a566e0',0,8,1.6);s.add(halo);
-  // 15 agents : perles portées par un fin cercle armillaire
-  const agents=Array.from({length:15},(_,i)=>{const a=i/15*6.2832+.2;return V(Math.cos(a)*4.7,4.9,Math.sin(a)*4.7)}),core=V(0,7.6,0);
-  const names=['','Analyste financier','','','Stratège','','','Risques','','','Auditeur','','','Vérificateur',''];
-  const iA=inst(new T.SphereGeometry(.15,28,20),15,mat('#ffffff',{roughness:.25,metalness:.8}));
-  for(const [r,w] of [[4.7,.018],[4.95,.008]]){const o=add(new T.TorusGeometry(r,w,8,160),mBronze);o.rotation.x=Math.PI/2;o.position.y=4.9}
+  // le trajet d'une demande : 12 étapes sur un cercle armillaire, dans l'ordre du mode d'emploi
+  // bleu : moi ; violet : Claude ; bronze : les machines
+  const core=V(0,7.6,0),RA=6.3,YA=4.9,ME=egee,CL=pourpre,MA=bronze,UN=Math.PI/6;
+  const path=[['Je demande',ME],['Lit le dossier',CL],['Cherche',CL],['Juge',CL],['Écrit',CL],['Contrôle',CL],['Publie',CL],['GitHub',MA],['Cloudflare',MA],['Le site',MA],['Je décide',ME],["J'exécute",ME]].map(([n,col])=>({n,col,q:V(0,0,0),l:V(0,0,0)}));
+  const aides=[['Avocat du diable',CL,3],['Professeur',CL,4],['Bot des cours',MA,7]].map(([n,col,i])=>({n,col,i,q:V(0,0,0),l:V(0,0,0)}));
+  const ring=new T.Group();ring.position.y=YA;s.add(ring);
+  for(const [r,w] of [[RA,.012],[RA+.26,.007]]){const o=new T.Mesh(new T.TorusGeometry(r,w,8,200),mBronze);o.rotation.x=Math.PI/2;ring.add(o)}
+  const arcAt=(u,r=RA)=>V(Math.cos(u*UN)*r,0,-Math.sin(u*UN)*r);
+  // tronçon i : de l'étape i à la suivante, le dernier referme la boucle
+  const segs=path.map((_,i)=>{const pts=Array.from({length:13},(_,j)=>arcAt(i+j/12)),m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.034,8),new T.MeshBasicMaterial({color:path[(i+1)%12].col,toneMapped:false}));m.visible=false;ring.add(m);return m});
+  const iA=inst(new T.SphereGeometry(1,28,20),15,mat('#ffffff',{roughness:.28,metalness:.55}));
+  const rods=aides.map(a=>{const m=new T.Mesh(new T.CylinderGeometry(.012,.012,1,6),new T.MeshBasicMaterial({color:a.col,transparent:true}));s.add(m);return m});
   // au centre : le sceau d'Arkhelys
   const seal=new T.Group();seal.position.copy(core);seal.scale.setScalar(.62);s.add(seal);const sealPart=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=true;seal.add(o);return o};
-  const plate=sealPart(new T.CylinderGeometry(1.95,1.95,.08,96),mat('#0a0f1c',{roughness:.2,metalness:.6}));plate.rotation.x=Math.PI/2;
+  const plate=sealPart(new T.CylinderGeometry(1.95,1.95,.08,96),mat('#0a0f1c',{roughness:.7,metalness:.2}));plate.rotation.x=Math.PI/2;
   sealPart(new T.TorusGeometry(1.98,.055,16,128),mBronze);
   const pearls=new T.InstancedMesh(new T.SphereGeometry(.028,8,6),mBronze,96);for(let i=0;i<96;i++){const a=(i>>1)/48*6.2832;D.position.set(Math.cos(a)*1.66,Math.sin(a)*1.66,i%2?.05:-.05);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();pearls.setMatrixAt(i,D.matrix)}seal.add(pearls);
   const P2=a=>a.map(([x,y])=>new T.Vector2((x-128)/60,(134-y)/60)),A=new T.Shape(P2([[128,66],[174,180],[185,180],[185,193],[143,193],[143,180],[152,180],[147,166],[109,166],[104,180],[113,180],[113,193],[71,193],[71,180],[82,180]]));A.holes.push(new T.Path(P2([[128,100],[112,149],[144,149]])));
   const ag3=new T.ExtrudeGeometry(A,{depth:.2,bevelEnabled:true,bevelSize:.02,bevelThickness:.03,bevelSegments:2});ag3.translate(0,0,-.1);const mA=mBronze.clone();mA.emissive.set('#c07a1c');sealPart(ag3,mA);
   const slot=sealPart(new T.BoxGeometry(.8,.09,.3),mat('#0a0f1c',{roughness:.3}));slot.position.y=-.4;
   const lamp=new T.PointLight('#ffc98a',34,24,1.6);lamp.position.set(0,6.2,2);s.add(lamp);const back=new T.PointLight('#8d86d8',26,30,1.4);back.position.set(0,3.4,-11.6);s.add(back);
-  // fils : dalle -> 2 agents proches, agent -> sceau
-  const LIFT=1.7,links=[],top=c=>V(c.x,LIFT,c.z);
-  cards.forEach((c,i)=>{const f=top(c),q=agents.map((v,j)=>[v.distanceTo(f),j]).sort((x,y)=>x[0]-y[0]);for(const j of [0,1+i%3])links.push({f:i,a:q[j][1],c:new T.QuadraticBezierCurve3(f,V(f.x*.93,4.4,f.z*.93),agents[q[j][1]])})});
-  const hotA=new Set(links.filter(l=>l.f===HOT).map(l=>l.a));
-  agents.forEach((v,i)=>links.push({f:-1,a:i,c:new T.QuadraticBezierCurve3(v,V(v.x*.5,5.1,v.z*.5),V(v.x*.02,core.y-1.26,v.z*.02))}));
-  for(const l of links){l.hot=l.f===HOT||(l.f<0&&hotA.has(l.a));l.m=new T.Mesh(new T.TubeGeometry(l.c,28,l.hot?.014:.007,6),new T.MeshBasicMaterial({color:egee,transparent:true,toneMapped:false}));l.n=l.m.geometry.index.count;s.add(l.m)}
-  const pulse=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:'#e9dcc6',toneMapped:false}),links.length*4);pulse.frustumCulled=false;s.add(pulse);
-  const c=new T.Color(),edge=new T.Color('#5d4a2e'),cold=new T.Color('#2a2b31'),porph=new T.Color('#c9a469'),v=V(0,0,0);
-  return {s,exp:1.15,spin:.12,cam:shots([[[0,7.2,30],[0,4.5,0]],[[-11,6.6,23],[0,4,0]],[[8,6.6,20],[0,4,0]],[[3,9.5,27],[0,4.3,0]]]),
-    labels:[['Orchestrateur',[0,9.3,0],p=>p>.2],...names.map((n,i)=>[n,[agents[i].x*1.1,agents[i].y+.5,agents[i].z*1.1],p=>n&&p>.28&&p<.45]),['Donnée modifiée',[cards[HOT].x,3.9,cards[HOT].z],p=>p>.58&&p<.75]],
-    update(p,t){const grow=ease(p,.16,.34),alarm=ease(p,.48,.56),wave=ease(p,.56,.68),done=ease(p,.8,.95),dim=alarm*(1-done);
-      cards.forEach((q,i)=>{const h=i===HOT,up=ease(p,.03+i*.0045,.14+i*.0045),k=h?up:up*(1-dim),y=.05+k*(LIFT-.05)+(h?alarm*.4*(1-done):0)+k*Math.sin(t*.9+i*.7)*.03;
-        D.position.set(q.x,y,q.z);D.rotation.set(0,Math.PI/2-q.a,0);D.rotateX(k*.95);D.scale.set(1,1,1);D.updateMatrix();iF.setMatrixAt(i,D.matrix);iF.setColorAt(i,h?c.copy(edge).lerp(pourpre,alarm).lerp(bronze,done):c.copy(edge).lerp(cold,.7*dim));q.m.position.copy(D.position);q.m.quaternion.copy(D.quaternion);if(h){halo.position.set(q.x*.94,y+1.2,q.z*.94);halo.intensity=4*dim}});
-      hotM.emissiveIntensity=.55*dim;faceM.color.copy(white).lerp(cold,.62*dim);
-      agents.forEach((q,i)=>{const h=hotA.has(i),k=h?1+.35*wave:1;D.position.copy(q);D.rotation.set(0,0,0);D.scale.setScalar(k);D.updateMatrix();iA.setMatrixAt(i,D.matrix);iA.setColorAt(i,h?c.copy(porph).lerp(pourpre,wave).lerp(bronze,done):c.copy(porph).lerp(cold,.75*dim));});
+  // fils : ma demande -> première étape ; le site remet à jour toutes les dalles
+  const LIFT=1.7,links=[],HD=cards[HOT];
+  const tube=(c,r,k,i)=>{const m=new T.Mesh(new T.TubeGeometry(c,28,r,6),new T.MeshBasicMaterial({color:k?egee:bronze,transparent:true,toneMapped:false}));s.add(m);links.push({c,m,k,i,n:m.geometry.index.count})};
+  const FRONT=HD.a;tube(new T.QuadraticBezierCurve3(V(HD.x,LIFT+.4,HD.z),V(HD.x*.95,3.6,HD.z*.95),V(Math.cos(FRONT)*RA,YA,Math.sin(FRONT)*RA)),.016,1,HOT);
+  cards.forEach((c,i)=>tube(new T.QuadraticBezierCurve3(V(Math.cos(c.a)*RA,YA,Math.sin(c.a)*RA),V(c.x*.96,4.2,c.z*.96),V(c.x,LIFT,c.z)),.007,0,i));
+  const pulse=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:'#e9dcc6',toneMapped:false}),links.length*3+9);pulse.frustumCulled=false;s.add(pulse);
+  const c=new T.Color(),edge=new T.Color('#5d4a2e'),cold=new T.Color('#2a2b31'),idle=new T.Color('#6b5638'),glow=new T.Color(),v=V(0,0,0);
+  // u : étape placée face à la caméra ; hd : étape atteinte
+  let u=0,hd=-1,near=3;
+  const at=(p,l)=>{let r=l[0][1];for(let i=1;i<l.length;i++)r+=(l[i][1]-l[i-1][1])*ease(p,l[i-1][0],l[i][0]);return r};
+  const seen=(i,p)=>p>.16&&Math.abs(i-u)<near&&hd>=i-.3;
+  return {s,exp:1.15,spin:.07,cam:shots([[[0,7.2,30],[0,4.5,0]],[[-3,7.6,23],[0,4.1,0]],[[2.5,8.6,23],[0,4.1,0]],[[-2.5,9.4,25],[0,3.9,0]],[[2.5,8,23],[0,4.2,0]]]),
+    labels:[...path.map((q,i)=>[q.n,q.l,p=>seen(i,p)]),...aides.map(a=>[a.n,a.l,p=>seen(a.i,p)])],
+    update(p,t){
+      near=wide?2.4:W>700?1.7:1.2;u=at(p,[[.28,0],[.47,3.5],[.53,3.5],[.72,8],[.78,8],[.96,10.5]]);hd=at(p,[[.14,-1],[.22,0],[.29,0],[.49,6],[.56,6],[.73,9],[.8,9],[.97,11]]);
+      const rot=FRONT+u*UN;ring.rotation.y=-rot; // la chaîne se lit de gauche à droite
+     
+      const ask=ease(p,.14,.22),claude=ease(p,.3,.42),pub=ease(p,.62,.72),intro=1-ease(p,.12,.2),wave=ease(p,.64,.76)*(1-ease(p,.82,.92)),loop=ease(p,.965,1);
+      // couleur de la dalle demandée : la mienne, puis celle de Claude, puis celle du site
+      glow.copy(egee).lerp(pourpre,claude).lerp(bronze,pub);
+      cards.forEach((q,i)=>{const h=i===HOT,up=ease(p,.02+i*.002,.08+i*.002)*intro,k=h?Math.max(up,ask):Math.max(up,clamp(wave*1.5-i*.018)),y=.05+k*(LIFT-.05)+(h?.4*ask:0)+k*Math.sin(t*.9+i*.7)*.03;
+        D.position.set(q.x,y,q.z);D.rotation.set(0,Math.PI/2-q.a,0);D.rotateX(k*.95);D.scale.set(1,1,1);D.updateMatrix();iF.setMatrixAt(i,D.matrix);iF.setColorAt(i,h?c.copy(edge).lerp(glow,ask):c.copy(edge).lerp(cold,.5*(1-intro)*(1-wave)));q.m.position.copy(D.position);q.m.quaternion.copy(D.quaternion);
+        if(h){halo.position.set(q.x*.94,y+1.2,q.z*.94);halo.color.copy(glow);halo.intensity=4*ask*(1-.5*pub)}});
+      hotM.emissive.copy(glow);hotM.emissiveIntensity=.2*ask*(1-.6*pub);faceM.color.copy(white).lerp(cold,.55*(1-intro)*(1-wave));
+      const bead=(n,q,size,col,on)=>{D.position.copy(q);D.rotation.set(0,0,0);D.scale.setScalar(size*(.75+.25*on));D.updateMatrix();iA.setMatrixAt(n,D.matrix);iA.setColorAt(n,c.copy(idle).lerp(col,on))};
+      path.forEach((q,i)=>{const a=rot-i*UN;q.q.set(Math.cos(a)*RA,YA,Math.sin(a)*RA);q.l.copy(q.q);q.l.y+=.62+.8*Math.max(0,Math.abs(i-u)-1.7);bead(i,q.q,.23,q.col,clamp((hd-i+.6)/.6))});
+      aides.forEach((q,i)=>{const o=path[q.i].q,on=clamp((hd-q.i+.2)/.6);q.q.set(o.x,YA-1.05*on,o.z);q.l.copy(q.q);q.l.y-=i===1?.85:.45;bead(12+i,q.q,.13*Math.max(on,.001),q.col,on);const m=rods[i];m.position.set(o.x,YA-.52*on,o.z);m.scale.y=Math.max(.001,1.05*on);m.material.opacity=on*.8});
+      segs.forEach((m,i)=>{const g=i===11?loop:clamp(hd-i);m.visible=g>.01;m.geometry.setDrawRange(0,Math.floor(24*g)*48)});
       for(const q of [iF,iA])q.instanceMatrix.needsUpdate=q.instanceColor.needsUpdate=true;
-      seal.rotation.y=Math.atan2(cam.position.x,cam.position.z)*.8+Math.sin(t*.3)*.08;mA.emissiveIntensity=.05+.35*ease(p,.68,.76)*(1-.55*done);lamp.intensity=34+26*ease(p,.68,.76)*(1-.6*done);
-      let n=0;for(const l of links){const g=l.f<0?ease(grow,.5,1):ease(grow,0,.7);l.m.geometry.setDrawRange(0,Math.floor(l.n*g/6)*6);l.m.material.color.copy(egee).lerp(pourpre,l.hot?alarm:0).lerp(bronze,l.hot?done:0);l.m.material.opacity=l.hot?.4+.6*alarm:.3*(1-.92*dim);
-        for(let j=0;j<4;j++){const u=(t*(l.hot&&dim>.3?.5:.22)+j/4+l.a*.13+l.f*.07+9)%1,z=g>=.99&&(l.hot||dim<.5)?(l.hot?.045:.022):0;l.c.getPoint(u,v);D.position.copy(v);D.rotation.set(0,0,0);D.scale.setScalar(z);D.updateMatrix();pulse.setMatrixAt(n++,D.matrix)}}
+      seal.rotation.y=Math.atan2(cam.position.x,cam.position.z)*.8+Math.sin(t*.3)*.08;mA.emissiveIntensity=.05+.2*clamp(hd/6);lamp.intensity=34+14*clamp(hd/6);
+      let n=0;const dot=(q,z)=>{D.position.copy(q);D.rotation.set(0,0,0);D.scale.setScalar(z);D.updateMatrix();pulse.setMatrixAt(n++,D.matrix)};
+      for(const l of links){const g=l.k?ask*(1-ease(p,.27,.32)):clamp(wave*1.6-l.i*.02);l.m.visible=g>.01;l.m.geometry.setDrawRange(0,Math.floor(l.n*g/6)*6);l.m.material.opacity=l.k?.9*g:.4*g;
+        for(let j=0;j<3;j++){l.c.getPoint((t*.25+j/3+l.i*.07)%1,v);dot(v,g>=.98?(l.k?.05:.024):0)}}
+      // impulsions qui suivent la chaîne, jusqu'à l'étape atteinte
+      for(let j=0;j<9;j++){const x=(t*.5+j*12/9)%12,a=rot-x*UN;v.set(Math.cos(a)*RA,YA,Math.sin(a)*RA);dot(v,x<hd||loop>.98?.06:0)}
       pulse.instanceMatrix.needsUpdate=true}};
 }
 
 /* ---------- défilement et rendu ---------- */
 if(hosts.some(h=>h.dataset.scene==='arkhelys'))await serif();
-const EN={"Couverture": "Roofing", "Panneaux solaires": "Solar panels", "Poutres treillis": "Truss beams", "Eau froide": "Cold water", "Eau chaude": "Hot water", "Coude à 90°": "90° elbow", "Bride": "Flange", "Té": "Tee", "Manomètre": "Pressure gauge", "Vidange": "Drain", "Vanne papillon": "Butterfly valve", "Mesure": "Measured", "Simulation": "Simulated", "Nouvelle enveloppe": "New envelope", "Orchestrateur": "Orchestrator", "Donnée modifiée": "Changed figure", "Analyste financier": "Financial analyst", "Stratège": "Strategist", "Macro": "Macro", "Risques": "Risk", "Vérificateur": "Fact-checker", "Auditeur": "Auditor", "Chercheur quant": "Quant researcher"};
+const EN={"Couverture": "Roofing", "Panneaux solaires": "Solar panels", "Poutres treillis": "Truss beams", "Eau froide": "Cold water", "Eau chaude": "Hot water", "Coude à 90°": "90° elbow", "Bride": "Flange", "Té": "Tee", "Manomètre": "Pressure gauge", "Vidange": "Drain", "Vanne papillon": "Butterfly valve", "Mesure": "Measured", "Simulation": "Simulated", "Nouvelle enveloppe": "New envelope", "Je demande": "I ask", "Lit le dossier": "Reads the file", "Cherche": "Searches", "Juge": "Judges", "Écrit": "Writes", "Contrôle": "Checks", "Publie": "Publishes", "Le site": "The site", "Je décide": "I decide", "J'exécute": "I execute", "Avocat du diable": "Devil's advocate", "Professeur": "Teacher", "Bot des cours": "Price bot"};
 const makers={gymnase,collecteur,campus,arkhelys},built=new Map();
 function get(h){if(!built.has(h)){const o=makers[h.dataset.scene]();o.stage=h.querySelector('.s3d-stage');o.box=h.querySelector('.s3d-labels');o.k=null;
-  o.l=o.labels.filter(l=>l[0]).map(([n,q,f])=>{const e=document.createElement('span');e.dataset.fr=n;e.dataset.en=EN[n]||n;e.textContent=typeof lang!=='undefined'&&lang==='en'?e.dataset.en:n;o.box.append(e);return{e,q:V(...q),f}});built.set(h,o)}return built.get(h)}
+  o.l=o.labels.filter(l=>l[0]).map(([n,q,f])=>{const e=document.createElement('span');e.dataset.fr=n;e.dataset.en=EN[n]||n;e.textContent=typeof lang!=='undefined'&&lang==='en'?e.dataset.en:n;o.box.append(e);return{e,q:q.isVector3?q:V(...q),f}});built.set(h,o)}return built.get(h)}
 /* qualité : la définition baisse si les images prennent trop de temps, et les scènes s'arrêtent en dernier recours */
 const levels=[Math.min(devicePixelRatio||1,1.5),1,.7];let level=0,slow=0,seen=0;
 function pace(gap){if(document.hidden||gap>3000){seen=0;return true}
