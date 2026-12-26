@@ -364,7 +364,43 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
   .sec-title{font-size:1.6rem;}
   .tl-card{padding:1.2rem;}
 }
+
+/* SCÈNES 3D (js/scenes3d.js) */
+.s3d{container-type:inline-size;position:relative;margin:3rem -3.5rem;background:#080c10;color:#e8edf2;}
+.s3d.off{display:none;}
+.home-extras .s3d{margin:0 -7rem 4rem;}
+.s3d-stage{position:sticky;top:0;height:100vh;overflow:hidden;}
+.s3d-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.s3d-stage::after{content:'';position:absolute;inset:0 auto 0 0;width:58%;background:linear-gradient(90deg,rgba(8,12,16,.9) 45%,rgba(8,12,16,0));pointer-events:none;}
+.s3d-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.s3d-labels span{position:absolute;left:0;top:0;font-size:.8rem;font-weight:500;white-space:nowrap;padding:3px 9px;border-radius:4px;background:rgba(8,12,16,.85);opacity:0;}
+.s3d-steps{position:relative;z-index:1;margin-top:-100vh;}
+.s3d-step{height:100vh;display:flex;align-items:center;padding:0 3.5rem;}
+.s3d-step>div{width:min(370px,100%);}
+.s3d-step h3{font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(1.45rem,2.3vw,1.9rem);line-height:1.1;margin-bottom:.8rem;text-wrap:balance;}
+.s3d-step:first-child h3{font-weight:800;font-size:clamp(1.7rem,3vw,2.5rem);}
+.s3d-step p{font-size:1rem;line-height:1.55;color:#c6d0dc;}
+.s3d-step p+p{font-size:.86rem;color:#a3b1c4;margin-top:.6rem;}
+.s3d-skip{margin-top:1.4rem;min-height:44px;padding:0 1.1rem;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(8,12,16,.6);color:#e8edf2;font:500 .85rem 'Inter',sans-serif;cursor:pointer;}
+.s3d-skip:hover{border-color:#ff8c1a;}
+.s3d-skip:focus-visible{outline:2px solid #ff8c1a;outline-offset:2px;}
+@container (max-width:1000px){
+  .s3d-stage::after{inset:auto 0 0 0;width:auto;height:52%;background:linear-gradient(transparent,rgba(8,12,16,.85) 55%);}
+  .s3d-step{align-items:flex-end;padding-bottom:8vh;}
+  .s3d-step>div{width:min(520px,100%);}
+}
+@media(max-width:768px){
+  .s3d{margin-left:-1.2rem;margin-right:-1.2rem;}
+  .home-extras .s3d{margin-left:-2.4rem;margin-right:-2.4rem;}
+  .section.sub-section .s3d{margin-left:-3.5rem;margin-right:-3.5rem;}
+  .s3d-step{padding-left:1.2rem;padding-right:1.2rem;}
+}
+@media(max-width:480px){
+  .s3d{margin-left:-1rem;margin-right:-1rem;}
+  .home-extras .s3d{margin-left:-2.2rem;margin-right:-2.2rem;}
+}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
 
@@ -509,6 +545,15 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
         </div>
       </div>
 
+<div class="s3d" data-scene="gymnase">
+  <div class="s3d-stage"><div class="s3d-labels" aria-hidden="true"></div></div>
+  <div class="s3d-steps">
+    <div class="s3d-step"><div><h3 data-fr="Un gymnase en pièces détachées" data-en="A gymnasium in pieces">Un gymnase en pièces détachées</h3><p data-fr="Mon projet de fin d&#x27;études : gymnase, logements et laboratoire. Faites défiler pour monter le bâtiment." data-en="My final-year project: gymnasium, housing and laboratory. Scroll to assemble the building.">Mon projet de fin d'études : gymnase, logements et laboratoire. Faites défiler pour monter le bâtiment.</p><button type="button" class="s3d-skip" data-fr="Passer l&#x27;animation" data-en="Skip the animation">Passer l'animation</button></div></div>
+    <div class="s3d-step"><div><h3 data-fr="L&#x27;ossature se pose en premier" data-en="The frame goes up first">L'ossature se pose en premier</h3><p data-fr="Poteaux, poutres treillis, pannes : chaque barre descend à sa place." data-en="Columns, trusses, purlins: every member drops into place.">Poteaux, poutres treillis, pannes : chaque barre descend à sa place.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Puis l&#x27;enveloppe" data-en="Then the envelope">Puis l'enveloppe</h3><p data-fr="Murs, vitrages, couverture, gradins et panneaux solaires sur l&#x27;aile basse." data-en="Walls, glazing, roofing, stands and solar panels on the lower wing.">Murs, vitrages, couverture, gradins et panneaux solaires sur l'aile basse.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Et les réseaux apparaissent" data-en="And the networks appear">Et les réseaux apparaissent</h3><p data-fr="J&#x27;étais chargé de la conception du bâtiment, de son implantation et du cheminement des réseaux hydrauliques." data-en="I was in charge of the building design, its siting and the routing of the hydraulic networks.">J'étais chargé de la conception du bâtiment, de son implantation et du cheminement des réseaux hydrauliques.</p><p data-fr="Modèle simplifié, tracé des réseaux illustratif." data-en="Simplified model, illustrative network layout.">Modèle simplifié, tracé des réseaux illustratif.</p></div></div>
+  </div>
+</div>
       <!-- TECH STACK -->
       <div class="home-sec-head reveal">
         <div class="home-sec-kicker" data-fr="Stack technique" data-en="Tech stack">Stack technique</div>
@@ -873,6 +918,15 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
       <p class="exp-text" data-fr="L'objectif initial était d'étudier de manière générique les stratégies de rénovation par simulation numérique. La mission s'est rapidement orientée vers une application concrète : la modélisation et l'évaluation de ces stratégies appliquées aux bâtiments du campus CSTB de Sophia-Antipolis, avec la plateforme Dimosim comme outil central." data-en="The initial objective was to generically study renovation strategies through numerical simulation. The mission quickly shifted to a concrete application: modelling and evaluating these strategies for the CSTB campus buildings in Sophia-Antipolis, using the Dimosim platform as the central tool.">L'objectif initial était d'étudier de manière générique les stratégies de rénovation par simulation numérique. La mission s'est rapidement orientée vers une application concrète : la modélisation et l'évaluation de ces stratégies appliquées aux bâtiments du campus CSTB de Sophia-Antipolis, avec la plateforme <strong>Dimosim</strong> comme outil central.</p>
     </div>
 
+<div class="s3d" data-scene="campus">
+  <div class="s3d-stage"><div class="s3d-labels" aria-hidden="true"></div></div>
+  <div class="s3d-steps">
+    <div class="s3d-step"><div><h3 data-fr="300 000 points de mesure" data-en="300,000 data points">300 000 points de mesure</h3><p data-fr="Plus de 300 000 points de données traités pendant ce stage. En voici autant à l&#x27;écran." data-en="More than 300,000 data points processed during this internship. Here are as many on screen.">Plus de 300 000 points de données traités pendant ce stage. En voici autant à l'écran.</p><p class="s3d-few" hidden data-fr="Sur téléphone, un point sur trois est affiché." data-en="On phones, one point in three is shown.">Sur téléphone, un point sur trois est affiché.</p><button type="button" class="s3d-skip" data-fr="Passer l&#x27;animation" data-en="Skip the animation">Passer l'animation</button></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Les données deviennent un bâtiment" data-en="Data becomes a building">Les données deviennent un bâtiment</h3><p data-fr="Le nuage se replie sur les façades et dessine les zones du modèle." data-en="The cloud folds onto the façades and draws the zones of the model.">Le nuage se replie sur les façades et dessine les zones du modèle.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Le modèle se cale sur le réel" data-en="The model locks onto reality">Le modèle se cale sur le réel</h3><p data-fr="La simulation rejoint la mesure. Erreur finale : 1 % APE sur la consommation de gaz du bâtiment A/B." data-en="The simulation closes in on the measurements. Final error: 1% APE on the gas consumption of building A/B.">La simulation rejoint la mesure. Erreur finale : 1 % APE sur la consommation de gaz du bâtiment A/B.</p><p data-fr="Courbes redessinées d&#x27;après mon graphique de calibration." data-en="Curves redrawn from my calibration chart.">Courbes redessinées d'après mon graphique de calibration.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Puis on rénove" data-en="Then we renovate">Puis on rénove</h3><p data-fr="Une nouvelle enveloppe se referme et les températures s&#x27;équilibrent." data-en="A new envelope closes in and temperatures even out.">Une nouvelle enveloppe se referme et les températures s'équilibrent.</p><p data-fr="Couleurs illustratives, sans valeur de résultat." data-en="Illustrative colours, not actual results.">Couleurs illustratives, sans valeur de résultat.</p></div></div>
+  </div>
+</div>
     <div class="exp-section reveal">
       <div class="exp-section-title" id="ep1-timeline">Déroulement du stage</div>
       <div class="exp-timeline">
@@ -963,6 +1017,15 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
       <p class="exp-text" data-fr="Stage de 5 mois au sein du bureau d'études de Patie Michel, spécialisé en CVC et tuyauterie industrielle, intervenant dans les secteurs pharmaceutique, chimique et agro-alimentaire. Mission polyvalente couvrant l'ensemble du cycle d'un projet : de la conception à la réalisation, en passant par le chiffrage et le suivi de chantier." data-en="5-month internship at Patie Michel's design office, specialised in HVAC and industrial piping, operating in the pharmaceutical, chemical and food sectors. Versatile mission covering the full project cycle: from design to execution, including costing and site supervision.">Stage de 5 mois au sein du bureau d'études de Patie Michel, spécialisé en CVC et tuyauterie industrielle, intervenant dans les secteurs pharmaceutique, chimique et agro-alimentaire. Mission polyvalente couvrant l'ensemble du cycle d'un projet : de la conception à la réalisation, en passant par le chiffrage et le suivi de chantier.</p>
     </div>
 
+<div class="s3d" data-scene="collecteur">
+  <div class="s3d-stage"><div class="s3d-labels" aria-hidden="true"></div></div>
+  <div class="s3d-steps">
+    <div class="s3d-step"><div><h3 data-fr="Du plan à la pièce" data-en="From drawing to part">Du plan à la pièce</h3><p data-fr="Un collecteur dans l&#x27;esprit de mes plans d&#x27;exécution Revit MEP. Le tracé filaire attend ses pièces." data-en="A manifold in the spirit of my Revit MEP execution plans. The wireframe is waiting for its parts.">Un collecteur dans l'esprit de mes plans d'exécution Revit MEP. Le tracé filaire attend ses pièces.</p><button type="button" class="s3d-skip" data-fr="Passer l&#x27;animation" data-en="Skip the animation">Passer l'animation</button></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Tout s&#x27;emboîte" data-en="Everything fits together">Tout s'emboîte</h3><p data-fr="Coudes, brides et piquages se rejoignent. Les soudures rougeoient, puis refroidissent." data-en="Elbows, flanges and tappings come together. The welds glow, then cool down.">Coudes, brides et piquages se rejoignent. Les soudures rougeoient, puis refroidissent.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="La vanne papillon s&#x27;ouvre" data-en="The butterfly valve opens">La vanne papillon s'ouvre</h3><p data-fr="L&#x27;acier devient translucide et l&#x27;eau part dans les deux branches." data-en="The steel turns translucent and water flows into both branches.">L'acier devient translucide et l'eau part dans les deux branches.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Dans le tube" data-en="Inside the pipe">Dans le tube</h3><p data-fr="La caméra suit le fluide jusqu&#x27;à la bifurcation." data-en="The camera follows the fluid to the junction.">La caméra suit le fluide jusqu'à la bifurcation.</p><p data-fr="Géométrie illustrative, non cotée." data-en="Illustrative geometry, not to scale.">Géométrie illustrative, non cotée.</p></div></div>
+  </div>
+</div>
     <div class="exp-section reveal">
       <div class="exp-section-title" id="ep2-timeline">Déroulement du stage</div>
       <div class="exp-timeline">
@@ -1182,6 +1245,15 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
         </div>
         <a id="arkhelys-link" href="#" target="_blank" rel="noopener" class="detail-btn" style="display:none;margin-top:1rem;"><span data-fr="Découvrir Arkhelys II →" data-en="Discover Arkhelys II →">Découvrir Arkhelys II →</span></a>
     </div>
+<div class="s3d" data-scene="arkhelys">
+  <div class="s3d-stage"><div class="s3d-labels" aria-hidden="true"></div></div>
+  <div class="s3d-steps">
+    <div class="s3d-step"><div><h3 data-fr="Arkhelys II, vu de l&#x27;intérieur" data-en="Inside Arkhelys II">Arkhelys II, vu de l'intérieur</h3><p data-fr="27 sociétés suivies, 20 secteurs notés, 15 agents IA et un orchestrateur." data-en="27 companies tracked, 20 sectors rated, 15 AI agents and one orchestrator.">27 sociétés suivies, 20 secteurs notés, 15 agents IA et un orchestrateur.</p><button type="button" class="s3d-skip" data-fr="Passer l&#x27;animation" data-en="Skip the animation">Passer l'animation</button></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Les données montent" data-en="Data flows up">Les données montent</h3><p data-fr="Chaque société alimente les agents, qui transmettent leur analyse au centre." data-en="Each company feeds the agents, which pass their analysis to the centre.">Chaque société alimente les agents, qui transmettent leur analyse au centre.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Un chiffre change" data-en="A figure changes">Un chiffre change</h3><p data-fr="Une société passe au rouge. Seuls les agents concernés se réveillent." data-en="One company turns red. Only the agents concerned wake up.">Une société passe au rouge. Seuls les agents concernés se réveillent.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="L&#x27;analyse est refaite" data-en="The analysis is redone">L'analyse est refaite</h3><p data-fr="L&#x27;orchestrateur relance ce qui dépend de ce chiffre, et rien d&#x27;autre." data-en="The orchestrator reruns what depends on that figure, and nothing else.">L'orchestrateur relance ce qui dépend de ce chiffre, et rien d'autre.</p><p data-fr="Hauteurs, couleurs et liens illustratifs." data-en="Illustrative heights, colours and links.">Hauteurs, couleurs et liens illustratifs.</p></div></div>
+  </div>
+</div>
     <div class="int-grid">
       <div class="int-card reveal">
         <span class="int-icon">⚡</span>
@@ -1704,8 +1776,9 @@ const scrollNavObserver=new IntersectionObserver(entries=>{
       else if(e.target.id==='sec-home'){const el=document.querySelector('nav a[data-fr="Accueil"]');if(el)el.classList.add('active');}
     }
   });
-},{threshold:0.15,rootMargin:'-60px 0px -50% 0px'});
+},{threshold:0,rootMargin:'-40% 0px -55% 0px'});
 Object.keys(NAV_MAIN_MAP).forEach(id=>{const el=document.getElementById(id);if(el)scrollNavObserver.observe(el);});
 </script>
+<script src="js/scenes3d.js" defer></script>
 </body>
 </html>
