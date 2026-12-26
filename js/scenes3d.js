@@ -22,7 +22,9 @@ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const ORANGE='#ff8c1a',BG='#080c10';
 if(small)document.querySelectorAll('.s3d-few').forEach(e=>e.hidden=false);
 const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');
-const R=new T.WebGLRenderer({canvas,antialias:true});
+// sans carte graphique utilisable, on préfère masquer les scènes que figer la page
+const R=new T.WebGLRenderer({canvas,antialias:!small,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!window.s3dForce});
+R.shadowMap.autoUpdate=false;
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 R.toneMapping=T.ACESFilmicToneMapping;
 const env=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
@@ -280,25 +282,36 @@ const EN={"Couverture": "Roofing", "Panneaux solaires": "Solar panels", "Poutres
 const makers={gymnase,collecteur,campus,arkhelys},built=new Map();
 function get(h){if(!built.has(h)){const o=makers[h.dataset.scene]();o.stage=h.querySelector('.s3d-stage');o.box=h.querySelector('.s3d-labels');o.k=null;
   o.l=o.labels.filter(l=>l[0]).map(([n,q,f])=>{const e=document.createElement('span');e.dataset.fr=n;e.dataset.en=EN[n]||n;e.textContent=typeof lang!=='undefined'&&lang==='en'?e.dataset.en:n;o.box.append(e);return{e,q:V(...q),f}});built.set(h,o)}return built.get(h)}
+/* qualité : la définition baisse si les images prennent trop de temps, et les scènes s'arrêtent en dernier recours */
+const levels=[Math.min(devicePixelRatio||1,1.5),1,.7];let level=0,slow=0,seen=0;
+function pace(gap){if(document.hidden||gap>3000){seen=0;return true}
+  if(seen++<8)return true; // le démarrage d'une scène est toujours plus lent
+  slow=slow*.9+(gap>45?gap:0)*.1;
+  if(slow<38)return true;
+  slow=0;seen=0;if(level<levels.length-1){level++;W=0;return true}
+  return gap<200}
+let shP=-1,shH=null;
 let fov0=38,W=0,H=0,wide=true,cur=null,mx=0,my=0;const pv=V(0,0,0),dv=V(0,0,0);
-function size(st){const w=st.clientWidth,h=st.clientHeight;if(w===W&&h===H)return;W=w;H=h;wide=w>1000;R.setPixelRatio(Math.min(devicePixelRatio||1,small?1.75:2));R.setSize(w,h,false);
+function size(st){const w=st.clientWidth,h=st.clientHeight;if(w===W&&h===H)return;W=w;H=h;wide=w>1000;R.setPixelRatio(levels[level]);R.setSize(w,h,false);
   const a=w/h;cam.aspect=a;fov0=a<1.25?Math.min(78,2*Math.atan(Math.tan(.3316)*1.25/a)*57.3):38;
   cam.setViewOffset(w,h,wide?-.15*w:0,wide?0:.17*h,w,h)}
 function render(h,p,t){const o=get(h);if(cur!==h){o.stage.prepend(canvas);cur=h}
   size(o.stage);o.update(p,t);const c=o.cam(p);cam.position.copy(c.pos);cam.fov=Math.min(85,fov0+(o.fov||0));cam.updateProjectionMatrix();
   if(!o.free?.(p)){dv.subVectors(c.pos,c.at).applyAxisAngle(UP,(calm?0:Math.sin(t*.25)*o.spin)+mx*.12);dv.y+=my*dv.length()*.05;cam.position.copy(c.at).add(dv)}
-  cam.lookAt(c.at);if(o.torch)o.torch.position.copy(cam.position);R.toneMappingExposure=o.exp;cam.updateMatrixWorld();R.render(o.s,cam);
+  cam.lookAt(c.at);if(o.torch)o.torch.position.copy(cam.position);R.toneMappingExposure=o.exp;if(h!==shH||Math.abs(p-shP)>1e-4){R.shadowMap.needsUpdate=true;shH=h;shP=p}cam.updateMatrixWorld();R.render(o.s,cam);
   for(const l of o.l){pv.copy(l.q).project(cam);const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H,show=l.f(p)&&pv.z<1&&x>(wide?450:64)&&x<W-60&&y>24&&y<H*(wide?.95:.6);l.e.style.opacity=show?1:0;l.e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}}
 /* scène la plus visible, et sa progression de 0 à 1 */
 function where(){let best=null,area=0;const vh=innerHeight,sub=document.querySelector('.sub-section.active');
   for(const h of hosts){if(sub&&!sub.contains(h))continue;const b=h.getBoundingClientRect(),v=Math.min(b.bottom,vh)-Math.max(b.top,0);if(b.height&&v>area){area=v;best={h,p:clamp(-b.top/(b.height-h.firstElementChild.clientHeight))}}}
   return best}
 let last=0,clock=0,run=true,sm=0;
-function tick(ms){if(!run)return;requestAnimationFrame(tick);const dt=Math.min(.05,(ms-last)/1000);last=ms;const w=where();if(!w)return;
+function tick(ms){if(!run||document.hidden){if(run)requestAnimationFrame(tick);return}requestAnimationFrame(tick);const gap=ms-last,dt=Math.min(.05,gap/1000);last=ms;const w=where();if(!w){seen=0;return}
+  if(w.h!==cur)seen=0;else if(!pace(gap)){run=false;off();return}
+ 
   clock+=calm?0:dt;sm=calm||w.h!==cur?w.p:sm+(w.p-sm)*(1-Math.exp(-dt*7));render(w.h,sm,clock)}
 if(matchMedia('(pointer:fine)').matches&&!calm)addEventListener('pointermove',e=>{mx+=((e.clientX/innerWidth-.5)*2-mx)*.08;my+=((e.clientY/innerHeight-.5)*2-my)*.08});
 requestAnimationFrame(tick);
 /* essai image par image, depuis la console : s3d.stop() puis s3d.show('campus',.5) */
-window.s3d={stop(){run=false},show(n,p,t=3){render(hosts.find(h=>h.dataset.scene===n),p,t)}};
+window.s3d={get level(){return level},stop(){run=false},show(n,p,t=3){render(hosts.find(h=>h.dataset.scene===n),p,t)}};
 }
 })();
