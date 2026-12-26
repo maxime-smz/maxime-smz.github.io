@@ -299,7 +299,7 @@ function arkhelys(){
   const rods=aides.map(a=>{const m=new T.Mesh(new T.CylinderGeometry(.012,.012,1,6),new T.MeshBasicMaterial({color:a.col,transparent:true}));s.add(m);return m});
   // au centre : le sceau d'Arkhelys
   const seal=new T.Group();seal.position.copy(core);seal.scale.setScalar(.62);s.add(seal);const sealPart=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=true;seal.add(o);return o};
-  const plate=sealPart(new T.CylinderGeometry(1.95,1.95,.08,96),mat('#010204',{roughness:.6,metalness:0,envMapIntensity:.3}));plate.rotation.x=Math.PI/2;
+  const plate=sealPart(new T.CylinderGeometry(1.95,1.95,.08,96),new T.MeshBasicMaterial({color:'#070a13'}));plate.rotation.x=Math.PI/2;
   sealPart(new T.TorusGeometry(1.98,.055,16,128),mBronze);
   const pearls=new T.InstancedMesh(new T.SphereGeometry(.028,8,6),mBronze,96);for(let i=0;i<96;i++){const a=(i>>1)/48*6.2832;D.position.set(Math.cos(a)*1.66,Math.sin(a)*1.66,i%2?.05:-.05);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();pearls.setMatrixAt(i,D.matrix)}seal.add(pearls);
   const P2=a=>a.map(([x,y])=>new T.Vector2((x-128)/60,(134-y)/60)),A=new T.Shape(P2([[128,66],[174,180],[185,180],[185,193],[143,193],[143,180],[152,180],[147,166],[109,166],[104,180],[113,180],[113,193],[71,193],[71,180],[82,180]]));A.holes.push(new T.Path(P2([[128,100],[112,149],[144,149]])));
