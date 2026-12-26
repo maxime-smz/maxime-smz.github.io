@@ -251,71 +251,73 @@ function marble(w,h,base,vein,n){ // plaque de marbre veiné, dessinée une fois
 const tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 const ROMAN=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,r])=>{while(n>=v){s+=r;n-=v}return s},'');
 function arkhelys(){
-  const NIGHT='#060912',s=stage(.42,[30,64]);s.background=new T.Color(NIGHT);s.fog.color.set(NIGHT);
-  s.add(new T.HemisphereLight('#8fa4e8','#0a0812',.55));sun(s,'#cdd6ff',2.1,[-12,24,10],19);
-  const violet=new T.Color('#b3a6ff'),pourpre=new T.Color('#a03cff'),bronze=new T.Color('#e0ad5a'),egee=new T.Color('#5fbde3'),white=new T.Color('#ffffff');
-  const mBronze=mat('#d9a04e',{metalness:.95,roughness:.3}),mMarble=mat('#ffffff',{roughness:.42,map:tex(marble(512,512,'#d9d6df','#5a5470',26)[0])});
+  const NIGHT='#060912',s=stage(.2,[26,62]);s.background=new T.Color(NIGHT);s.fog.color.set(NIGHT);
+  s.add(new T.HemisphereLight('#7d88a8','#08080c',.32));sun(s,'#ffe9cf',2.3,[-17,15,9],19);
+  const pourpre=new T.Color('#8248c4'),bronze=new T.Color('#c39a5c'),egee=new T.Color('#7fa9bd'),white=new T.Color('#ffffff');
+  const mBronze=mat('#b08a52',{metalness:.95,roughness:.38}),mMarble=mat('#ffffff',{roughness:.42,map:tex(marble(512,512,'#c9c5bf','#6b6660',14)[0])});
   const add=(g,m,sh=true)=>{const o=new T.Mesh(g,m);o.castShadow=sh;o.receiveShadow=true;s.add(o);return o};
   const inst=(g,n,m)=>{const i=new T.InstancedMesh(g,m,n);i.castShadow=i.receiveShadow=true;i.frustumCulled=false;s.add(i);return i};
   // sol d'obsidienne et médaillon gravé
-  const floor=add(new T.CircleGeometry(80,64),mat('#0b0f1c',{roughness:.24,metalness:.7}),false);floor.rotation.x=-Math.PI/2;
-  const [mc,mg]=marble(1024,1024,'#15172a','#8f86c9',34);mg.translate(512,512);mg.strokeStyle=mg.fillStyle='#e0ad5a';
-  for(const [r,w] of [[500,7],[404,4],[262,4]]){mg.lineWidth=w;mg.beginPath();mg.arc(0,0,r,0,7);mg.stroke()}
-  for(let i=0;i<48;i++){mg.save();mg.rotate(i/48*Math.PI*2);mg.translate(0,-452);mg.lineWidth=5;mg.beginPath();mg.moveTo(-28,26);mg.lineTo(-28,-26);mg.lineTo(20,-26);mg.lineTo(20,10);mg.lineTo(-10,10);mg.lineTo(-10,-8);mg.moveTo(-28,26);mg.lineTo(30,26);mg.stroke();mg.restore()}
-  mg.font="700 84px 'Cormorant Garamond',Georgia,serif";mg.textAlign='center';mg.textBaseline='middle';
-  const motto='ARKHELYS II · ATLAS · ';for(let i=0;i<motto.length*2;i++){mg.save();mg.rotate(i/(motto.length*2)*Math.PI*2);mg.fillText(motto[i%motto.length],0,-333);mg.restore()}
-  const medal=add(new T.CylinderGeometry(6,6.2,.24,96),[mBronze,mat('#ffffff',{map:tex(mc),roughness:.34,metalness:.25}),mBronze]);medal.position.y=.1;medal.rotation.y=Math.PI/2;
+  const floor=add(new T.CircleGeometry(80,64),mat('#070a12',{roughness:.62,metalness:.2,transparent:true,opacity:.86}),false);floor.rotation.x=-Math.PI/2;
+  const [mc,mg]=marble(1024,1024,'#0e111a','#8b8fa3',12);mg.translate(512,512);mg.strokeStyle=mg.fillStyle='#b8935a';
+  for(const [r,w] of [[500,3],[428,2],[418,2],[300,2]]){mg.lineWidth=w;mg.beginPath();mg.arc(0,0,r,0,7);mg.stroke()}
+  for(let i=0;i<48;i++){mg.save();mg.rotate(i/48*Math.PI*2);mg.translate(0,-464);mg.scale(.9,.8);mg.lineWidth=3;mg.beginPath();mg.moveTo(-28,26);mg.lineTo(-28,-26);mg.lineTo(20,-26);mg.lineTo(20,10);mg.lineTo(-10,10);mg.lineTo(-10,-8);mg.moveTo(-28,26);mg.lineTo(30,26);mg.stroke();mg.restore()}
+  mg.font="600 62px 'Cormorant Garamond',Georgia,serif";mg.textAlign='center';mg.textBaseline='middle';
+  const motto='ARKHELYS II · ATLAS · ';for(let i=0;i<motto.length*2;i++){mg.save();mg.rotate(i/(motto.length*2)*Math.PI*2);mg.fillText(motto[i%motto.length],0,-358);mg.restore()}
+  const medal=add(new T.CylinderGeometry(6,6.04,.1,128),[mBronze,mat('#ffffff',{map:tex(mc),roughness:.6,metalness:.1}),mBronze]);medal.position.y=.05;medal.rotation.y=Math.PI/2;
   // colonnade : 20 secteurs, en hémicycle
-  const flute=new T.CylinderGeometry(.5,.58,1,80,1);{const q=flute.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),k=1-.09*Math.abs(Math.cos(Math.atan2(z,x)*10));q.setX(i,x*k);q.setZ(i,z*k)}flute.computeVertexNormals()}
-  const sect=Array.from({length:20},(_,i)=>{const a=-Math.PI/2+(i-9.5)*.18;return{x:Math.cos(a)*13.2,z:Math.sin(a)*13.2,a,h:3+2.6*Math.abs(Math.sin(i*1.9+.6))}});
-  const iS=inst(flute,20,mMarble),iB=inst(new T.BoxGeometry(1.5,.3,1.5),40,mMarble),iC=inst(new T.TorusGeometry(.56,.1,10,40),20,mat('#ffffff',{metalness:.9,roughness:.3}));
-  sect.forEach((q,i)=>{D.rotation.set(0,-q.a,0);D.scale.set(1,q.h,1);D.position.set(q.x,.3+q.h/2,q.z);D.updateMatrix();iS.setMatrixAt(i,D.matrix);D.scale.set(1,1,1);
-    D.position.y=.15;D.updateMatrix();iB.setMatrixAt(i*2,D.matrix);D.position.y=.45+q.h;D.updateMatrix();iB.setMatrixAt(i*2+1,D.matrix);
-    D.rotation.set(Math.PI/2,0,0);D.position.y=.2+q.h;D.updateMatrix();iC.setMatrixAt(i,D.matrix);iC.setColorAt(i,[bronze,egee,violet][i%3])});
+  const H=8.4,R0=13.6,flute=new T.CylinderGeometry(.36,.44,1,80,8);{const q=flute.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),k=1-.08*Math.abs(Math.cos(Math.atan2(z,x)*10));q.setX(i,x*k);q.setZ(i,z*k)}flute.computeVertexNormals()}
+  const turn=a=>new T.LatheGeometry(a.map(([x,y])=>new T.Vector2(x,y)),40),base=turn([[.68,0],[.68,.1],[.62,.12],[.64,.2],[.6,.27],[.5,.3],[.52,.36],[.45,.42]]),cap=turn([[.36,0],[.4,.03],[.36,.06],[.38,.12],[.5,.25],[.58,.32],[.58,.36],[0,.36]]);
+  const S=.178,iS=inst(flute,20,mMarble),iB=inst(base,20,mMarble),iC=inst(cap,20,mMarble),iP=inst(new T.BoxGeometry(1.24,.16,1.24),20,mMarble);
+  for(let i=0;i<20;i++){const a=-Math.PI/2+(i-9.5)*S,x=Math.cos(a)*R0,z=Math.sin(a)*R0;D.rotation.set(0,-a,0);D.scale.set(1,1,1);D.position.set(x,0,z);D.updateMatrix();iB.setMatrixAt(i,D.matrix);D.position.y=.4+H;D.updateMatrix();iC.setMatrixAt(i,D.matrix);D.position.y=.84+H;D.updateMatrix();iP.setMatrixAt(i,D.matrix);D.scale.y=H+.04;D.position.y=.4+H/2;D.updateMatrix();iS.setMatrixAt(i,D.matrix)}
+  const arc=(r0,r1,y,h,m)=>{const w=10.1*S,g=new T.Shape();g.absarc(0,0,r1,Math.PI/2-w,Math.PI/2+w,false);g.absarc(0,0,r0,Math.PI/2+w,Math.PI/2-w,true);const e=new T.ExtrudeGeometry(g,{depth:h,bevelEnabled:false,curveSegments:96}),o=add(e,m);o.rotation.x=-Math.PI/2;o.position.y=y;return o};
+  const mBeam=mat('#c9c5bf',{roughness:.55}),beams=[arc(R0-.5,R0+.5,H+.92,.42,mBeam),arc(R0-.44,R0+.44,H+1.34,.06,mBronze),arc(R0-.48,R0+.48,H+1.4,.5,mBeam),arc(R0-.72,R0+.72,H+1.9,.2,mBeam)];
+  const mirror=new T.Group();mirror.scale.y=-1;s.add(mirror);
+  for(const i of [iS,iB,iC,iP]){const m=new T.InstancedMesh(i.geometry,i.material,20);m.instanceMatrix=i.instanceMatrix;m.frustumCulled=false;mirror.add(m)}
+  for(const b of beams){const m=new T.Mesh(b.geometry,b.material);m.position.copy(b.position);m.rotation.copy(b.rotation);mirror.add(m)}
   // 27 dalles de marbre numérotées
-  const [ac,ag]=marble(1536,1024,'#e4e1e9','#5a5470',70);ag.textAlign='center';ag.textBaseline='middle';
+  const [ac,ag]=marble(1536,1024,'#1b1e27','#a9adbb',30);ag.textAlign='center';ag.textBaseline='middle';
   const HOT=6,cards=Array.from({length:27},(_,i)=>{const a=i/27*6.2832,c=i%9,r=i/9|0,cw=1536/9,ch=1024/3,x=c*cw,y=r*ch;
-    ag.lineWidth=5;ag.strokeStyle='#a8762c';ag.strokeRect(x+13,y+13,cw-26,ch-26);ag.font="700 62px 'Cormorant Garamond',Georgia,serif";ag.fillStyle='#ffffff';ag.fillText(ROMAN(i+1),x+cw/2+2,y+ch/2+3,cw-44);ag.fillStyle='#4a3417';ag.fillText(ROMAN(i+1),x+cw/2,y+ch/2,cw-44);
-    const g=new T.PlaneGeometry(1.2,2.4),u=g.attributes.uv;for(let j=0;j<4;j++)u.setXY(j,(x+u.getX(j)*cw)/1536,1-(y+(1-u.getY(j))*ch)/1024);g.rotateX(-Math.PI/2);g.translate(0,.085,0);
+    ag.lineWidth=2;ag.strokeStyle='#b8935a';ag.strokeRect(x+13,y+13,cw-26,ch-26);ag.font="600 54px 'Cormorant Garamond',Georgia,serif";ag.fillStyle='#d8b57c';ag.fillText(ROMAN(i+1),x+cw/2,y+ch/2,cw-44);
+    const g=new T.PlaneGeometry(1.17,2.37),u=g.attributes.uv;for(let j=0;j<4;j++)u.setXY(j,(x+u.getX(j)*cw)/1536,1-(y+(1-u.getY(j))*ch)/1024);g.rotateX(-Math.PI/2);g.translate(0,.036,0);
     return{g,x:Math.cos(a)*8.7,z:Math.sin(a)*8.7,a}});
-  const faceT=tex(ac),hotM=mat('#ffffff',{map:faceT,roughness:.4,emissive:'#8a2be2',emissiveIntensity:0}),faceM=mat('#ffffff',{map:faceT,roughness:.4});
-  const iF=inst(new T.BoxGeometry(1.24,.16,2.44),27,mat('#ffffff',{metalness:.6,roughness:.35}));
+  const faceT=tex(ac),hotM=mat('#ffffff',{map:faceT,roughness:.55,emissive:'#5a2496',emissiveIntensity:0}),faceM=mat('#ffffff',{map:faceT,roughness:.55});
+  const iF=inst(new T.BoxGeometry(1.2,.07,2.4),27,mat('#ffffff',{metalness:.6,roughness:.35}));
   cards.forEach((c,i)=>{c.m=add(c.g,i===HOT?hotM:faceM,false)});
-  const halo=new T.PointLight('#a03cff',0,9,1.5);s.add(halo);
-  // 15 agents : sphères de porphyre cerclées de bronze
-  const agents=Array.from({length:15},(_,i)=>{const a=i/15*6.2832+.2;return V(Math.cos(a)*4.7,5.2+Math.sin(i*2.4)*.9,Math.sin(a)*4.7)}),core=V(0,9.6,0);
-  const names=['Analyste financier','','Stratège','','Macro','','Risques','','Vérificateur','','Auditeur','','Chercheur quant','',''];
-  const iA=inst(new T.SphereGeometry(.46,32,24),15,mat('#ffffff',{roughness:.22,metalness:.35})),iR=inst(new T.TorusGeometry(.7,.035,8,56),15,mBronze);
+  const halo=new T.PointLight('#a566e0',0,8,1.6);s.add(halo);
+  // 15 agents : perles portées par un fin cercle armillaire
+  const agents=Array.from({length:15},(_,i)=>{const a=i/15*6.2832+.2;return V(Math.cos(a)*4.7,4.9,Math.sin(a)*4.7)}),core=V(0,7.6,0);
+  const names=['','Analyste financier','','','Stratège','','','Risques','','','Auditeur','','','Vérificateur',''];
+  const iA=inst(new T.SphereGeometry(.15,28,20),15,mat('#ffffff',{roughness:.25,metalness:.8}));
+  for(const [r,w] of [[4.7,.018],[4.95,.008]]){const o=add(new T.TorusGeometry(r,w,8,160),mBronze);o.rotation.x=Math.PI/2;o.position.y=4.9}
   // au centre : le sceau d'Arkhelys
-  const seal=new T.Group();seal.position.copy(core);s.add(seal);const sealPart=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=true;seal.add(o);return o};
-  const plate=sealPart(new T.CylinderGeometry(1.95,1.95,.16,72),mat('#0a0f1c',{roughness:.2,metalness:.6}));plate.rotation.x=Math.PI/2;
-  sealPart(new T.TorusGeometry(2,.14,16,96),mBronze);
-  const pearls=new T.InstancedMesh(new T.SphereGeometry(.028,8,6),mBronze,96);for(let i=0;i<96;i++){const a=(i>>1)/48*6.2832;D.position.set(Math.cos(a)*1.66,Math.sin(a)*1.66,i%2?.1:-.1);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();pearls.setMatrixAt(i,D.matrix)}seal.add(pearls);
+  const seal=new T.Group();seal.position.copy(core);seal.scale.setScalar(.62);s.add(seal);const sealPart=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=true;seal.add(o);return o};
+  const plate=sealPart(new T.CylinderGeometry(1.95,1.95,.08,96),mat('#0a0f1c',{roughness:.2,metalness:.6}));plate.rotation.x=Math.PI/2;
+  sealPart(new T.TorusGeometry(1.98,.055,16,128),mBronze);
+  const pearls=new T.InstancedMesh(new T.SphereGeometry(.028,8,6),mBronze,96);for(let i=0;i<96;i++){const a=(i>>1)/48*6.2832;D.position.set(Math.cos(a)*1.66,Math.sin(a)*1.66,i%2?.05:-.05);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();pearls.setMatrixAt(i,D.matrix)}seal.add(pearls);
   const P2=a=>a.map(([x,y])=>new T.Vector2((x-128)/60,(134-y)/60)),A=new T.Shape(P2([[128,66],[174,180],[185,180],[185,193],[143,193],[143,180],[152,180],[147,166],[109,166],[104,180],[113,180],[113,193],[71,193],[71,180],[82,180]]));A.holes.push(new T.Path(P2([[128,100],[112,149],[144,149]])));
-  const ag3=new T.ExtrudeGeometry(A,{depth:.42,bevelEnabled:true,bevelSize:.02,bevelThickness:.03,bevelSegments:2});ag3.translate(0,0,-.21);const mA=mBronze.clone();mA.emissive.set('#c07a1c');sealPart(ag3,mA);
-  const slot=sealPart(new T.BoxGeometry(.8,.09,.52),mat('#0a0f1c',{roughness:.3}));slot.position.y=-.4;
-  const lamp=new T.PointLight('#ffb765',70,26,1.6);lamp.position.set(0,8.4,3);s.add(lamp);const back=new T.PointLight('#5a48ff',38,30,1.5);back.position.set(0,7,-9);s.add(back);
-  const stars=new T.BufferGeometry(),sp=[];for(let i=0;i<500;i++){const a=rnd()*6.283,e=.05+rnd()*.9,r=58;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}stars.setAttribute('position',new T.Float32BufferAttribute(sp,3));s.add(new T.Points(stars,new T.PointsMaterial({color:'#b9b4e6',size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:.7})));
+  const ag3=new T.ExtrudeGeometry(A,{depth:.2,bevelEnabled:true,bevelSize:.02,bevelThickness:.03,bevelSegments:2});ag3.translate(0,0,-.1);const mA=mBronze.clone();mA.emissive.set('#c07a1c');sealPart(ag3,mA);
+  const slot=sealPart(new T.BoxGeometry(.8,.09,.3),mat('#0a0f1c',{roughness:.3}));slot.position.y=-.4;
+  const lamp=new T.PointLight('#ffc98a',34,24,1.6);lamp.position.set(0,6.2,2);s.add(lamp);const back=new T.PointLight('#8d86d8',26,30,1.4);back.position.set(0,3.4,-11.6);s.add(back);
   // fils : dalle -> 2 agents proches, agent -> sceau
-  const LIFT=2.1,links=[],top=c=>V(c.x,LIFT,c.z);
-  cards.forEach((c,i)=>{const f=top(c),q=agents.map((v,j)=>[v.distanceTo(f),j]).sort((x,y)=>x[0]-y[0]);for(const j of [0,1+i%3])links.push({f:i,a:q[j][1],c:new T.QuadraticBezierCurve3(f,V(f.x*.95,4.6,f.z*.95),agents[q[j][1]])})});
+  const LIFT=1.7,links=[],top=c=>V(c.x,LIFT,c.z);
+  cards.forEach((c,i)=>{const f=top(c),q=agents.map((v,j)=>[v.distanceTo(f),j]).sort((x,y)=>x[0]-y[0]);for(const j of [0,1+i%3])links.push({f:i,a:q[j][1],c:new T.QuadraticBezierCurve3(f,V(f.x*.93,4.4,f.z*.93),agents[q[j][1]])})});
   const hotA=new Set(links.filter(l=>l.f===HOT).map(l=>l.a));
-  agents.forEach((v,i)=>links.push({f:-1,a:i,c:new T.QuadraticBezierCurve3(v,V(v.x*.75,8.8,v.z*.75),V(v.x*.06,core.y-1.9,v.z*.06))}));
-  for(const l of links){l.hot=l.f===HOT||(l.f<0&&hotA.has(l.a));l.m=new T.Mesh(new T.TubeGeometry(l.c,28,l.hot?.036:.02,6),new T.MeshBasicMaterial({color:egee,transparent:true,toneMapped:false}));l.n=l.m.geometry.index.count;s.add(l.m)}
-  const pulse=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:'#ffffff',toneMapped:false}),links.length*4);pulse.frustumCulled=false;s.add(pulse);
-  const c=new T.Color(),cold=new T.Color('#1b1d33'),porph=new T.Color('#8d78f0'),v=V(0,0,0);
-  return {s,exp:1.15,spin:.12,cam:shots([[[0,15,29],[0,4.6,0]],[[-15,9.5,22],[0,5.2,0]],[[16.5,10,18],[0,5.6,0]],[[6,13,24],[0,5.4,0]]]),
-    labels:[['Orchestrateur',[0,12.5,0],p=>p>.2],...names.map((n,i)=>[n,[agents[i].x*1.1,agents[i].y+1,agents[i].z*1.1],p=>n&&p>.28&&p<.45]),['Donnée modifiée',[cards[HOT].x,4.6,cards[HOT].z],p=>p>.58&&p<.75]],
+  agents.forEach((v,i)=>links.push({f:-1,a:i,c:new T.QuadraticBezierCurve3(v,V(v.x*.5,5.1,v.z*.5),V(v.x*.02,core.y-1.26,v.z*.02))}));
+  for(const l of links){l.hot=l.f===HOT||(l.f<0&&hotA.has(l.a));l.m=new T.Mesh(new T.TubeGeometry(l.c,28,l.hot?.014:.007,6),new T.MeshBasicMaterial({color:egee,transparent:true,toneMapped:false}));l.n=l.m.geometry.index.count;s.add(l.m)}
+  const pulse=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:'#e9dcc6',toneMapped:false}),links.length*4);pulse.frustumCulled=false;s.add(pulse);
+  const c=new T.Color(),edge=new T.Color('#5d4a2e'),cold=new T.Color('#2a2b31'),porph=new T.Color('#c9a469'),v=V(0,0,0);
+  return {s,exp:1.15,spin:.12,cam:shots([[[0,7.2,30],[0,4.5,0]],[[-11,6.6,23],[0,4,0]],[[8,6.6,20],[0,4,0]],[[3,9.5,27],[0,4.3,0]]]),
+    labels:[['Orchestrateur',[0,9.3,0],p=>p>.2],...names.map((n,i)=>[n,[agents[i].x*1.1,agents[i].y+.5,agents[i].z*1.1],p=>n&&p>.28&&p<.45]),['Donnée modifiée',[cards[HOT].x,3.9,cards[HOT].z],p=>p>.58&&p<.75]],
     update(p,t){const grow=ease(p,.16,.34),alarm=ease(p,.48,.56),wave=ease(p,.56,.68),done=ease(p,.8,.95),dim=alarm*(1-done);
-      cards.forEach((q,i)=>{const h=i===HOT,up=ease(p,.03+i*.0045,.14+i*.0045),k=h?up:up*(1-dim),y=.34+k*(LIFT-.34)+(h?alarm*.9*(1-done):0)+k*Math.sin(t*.9+i*.7)*.09;
-        D.position.set(q.x,y,q.z);D.rotation.set(0,Math.PI/2-q.a,0);D.rotateX(k*.62+(h?.25*dim:0));D.scale.set(1,1,1);D.updateMatrix();iF.setMatrixAt(i,D.matrix);iF.setColorAt(i,h?c.copy(bronze).lerp(pourpre,alarm).lerp(bronze,done):c.copy(bronze).lerp(cold,.7*dim));q.m.position.copy(D.position);q.m.quaternion.copy(D.quaternion);if(h){halo.position.set(q.x*.94,y+1.2,q.z*.94);halo.intensity=26*dim}});
+      cards.forEach((q,i)=>{const h=i===HOT,up=ease(p,.03+i*.0045,.14+i*.0045),k=h?up:up*(1-dim),y=.05+k*(LIFT-.05)+(h?alarm*.4*(1-done):0)+k*Math.sin(t*.9+i*.7)*.03;
+        D.position.set(q.x,y,q.z);D.rotation.set(0,Math.PI/2-q.a,0);D.rotateX(k*.95);D.scale.set(1,1,1);D.updateMatrix();iF.setMatrixAt(i,D.matrix);iF.setColorAt(i,h?c.copy(edge).lerp(pourpre,alarm).lerp(bronze,done):c.copy(edge).lerp(cold,.7*dim));q.m.position.copy(D.position);q.m.quaternion.copy(D.quaternion);if(h){halo.position.set(q.x*.94,y+1.2,q.z*.94);halo.intensity=4*dim}});
       hotM.emissiveIntensity=.55*dim;faceM.color.copy(white).lerp(cold,.62*dim);
-      agents.forEach((q,i)=>{const h=hotA.has(i),k=h?1+.4*wave*(1-done)+.05*Math.sin(t*5)*wave*(1-done):1;D.position.copy(q);D.position.y+=Math.sin(t*.8+i)*.08;D.rotation.set(0,0,0);D.scale.setScalar(k);D.updateMatrix();iA.setMatrixAt(i,D.matrix);iA.setColorAt(i,h?c.copy(porph).lerp(pourpre,wave).lerp(bronze,done):c.copy(porph).lerp(cold,.75*dim));
-        D.rotation.set(1.2+Math.sin(t*.5+i)*.35,t*.35+i,0);D.updateMatrix();iR.setMatrixAt(i,D.matrix)});
-      for(const q of [iF,iA])q.instanceMatrix.needsUpdate=q.instanceColor.needsUpdate=true;iR.instanceMatrix.needsUpdate=true;
-      seal.rotation.y=Math.atan2(cam.position.x,cam.position.z)*.8+Math.sin(t*.45)*.22;mA.emissiveIntensity=.12+.75*ease(p,.68,.76)*(1-.55*done);lamp.intensity=70+70*ease(p,.68,.76)*(1-.6*done);
-      let n=0;for(const l of links){const g=l.f<0?ease(grow,.5,1):ease(grow,0,.7);l.m.geometry.setDrawRange(0,Math.floor(l.n*g/6)*6);l.m.material.color.copy(egee).lerp(pourpre,l.hot?alarm:0).lerp(bronze,l.hot?done:0);l.m.material.opacity=l.hot?.6+.4*alarm:.42*(1-.92*dim);
-        for(let j=0;j<4;j++){const u=(t*(l.hot&&dim>.3?.5:.22)+j/4+l.a*.13+l.f*.07+9)%1,z=g>=.99&&(l.hot||dim<.5)?(l.hot?.1:.055):0;l.c.getPoint(u,v);D.position.copy(v);D.rotation.set(0,0,0);D.scale.setScalar(z);D.updateMatrix();pulse.setMatrixAt(n++,D.matrix)}}
+      agents.forEach((q,i)=>{const h=hotA.has(i),k=h?1+.35*wave:1;D.position.copy(q);D.rotation.set(0,0,0);D.scale.setScalar(k);D.updateMatrix();iA.setMatrixAt(i,D.matrix);iA.setColorAt(i,h?c.copy(porph).lerp(pourpre,wave).lerp(bronze,done):c.copy(porph).lerp(cold,.75*dim));});
+      for(const q of [iF,iA])q.instanceMatrix.needsUpdate=q.instanceColor.needsUpdate=true;
+      seal.rotation.y=Math.atan2(cam.position.x,cam.position.z)*.8+Math.sin(t*.3)*.08;mA.emissiveIntensity=.05+.35*ease(p,.68,.76)*(1-.55*done);lamp.intensity=34+26*ease(p,.68,.76)*(1-.6*done);
+      let n=0;for(const l of links){const g=l.f<0?ease(grow,.5,1):ease(grow,0,.7);l.m.geometry.setDrawRange(0,Math.floor(l.n*g/6)*6);l.m.material.color.copy(egee).lerp(pourpre,l.hot?alarm:0).lerp(bronze,l.hot?done:0);l.m.material.opacity=l.hot?.4+.6*alarm:.3*(1-.92*dim);
+        for(let j=0;j<4;j++){const u=(t*(l.hot&&dim>.3?.5:.22)+j/4+l.a*.13+l.f*.07+9)%1,z=g>=.99&&(l.hot||dim<.5)?(l.hot?.045:.022):0;l.c.getPoint(u,v);D.position.copy(v);D.rotation.set(0,0,0);D.scale.setScalar(z);D.updateMatrix();pulse.setMatrixAt(n++,D.matrix)}}
       pulse.instanceMatrix.needsUpdate=true}};
 }
 
