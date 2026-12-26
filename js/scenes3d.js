@@ -23,7 +23,7 @@ const ORANGE='#ff8c1a',BG='#080c10';
 if(small)document.querySelectorAll('.s3d-few').forEach(e=>e.hidden=false);
 const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');
 // sans carte graphique utilisable, on préfère masquer les scènes que figer la page
-const R=new T.WebGLRenderer({canvas,antialias:!small,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!window.s3dForce});
+const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!window.s3dForce});
 R.shadowMap.autoUpdate=false;
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 R.toneMapping=T.ACESFilmicToneMapping;
@@ -242,42 +242,85 @@ function campus(){
       if(c>.01){const n=28*ease(p,.44,.56),k=ease(p,.54,.65);draw(cR,i=>real[i],0,n);draw(cS,i=>sim0[i]+(sim1[i]-sim0[i])*k,.2,n)}}};
 }
 
-/* ---------- 4. arkhelys ---------- */
+/* ---------- 4. arkhelys : direction artistique « Atlas » ---------- */
+async function serif(){try{await Promise.race([document.fonts.load("700 80px 'Cormorant Garamond'",'ARKHELYS XVI'),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
+function marble(w,h,base,vein,n){ // plaque de marbre veiné, dessinée une fois
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<n;i++){let x=rnd()*w*1.3-w*.15,y=-10,a=.9+rnd()*.7;g.beginPath();g.moveTo(x,y);while(y<h+10){a+=(rnd()-.5)*.7;a=clamp(a,.35,2.2);x+=Math.cos(a)*w*.035;y+=Math.sin(a)*w*.035;g.lineTo(x,y)}g.strokeStyle=vein;g.globalAlpha=.06+rnd()*.3;g.lineWidth=(.4+rnd()*rnd()*5)*w/512;g.stroke()}
+  g.globalAlpha=1;return [c,g]}
+const tex=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+const ROMAN=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,r])=>{while(n>=v){s+=r;n-=v}return s},'');
 function arkhelys(){
-  const s=stage(.5,[32,70]);s.add(new T.HemisphereLight('#a7c0e6','#1b1510',.8));sun(s,'#ffe4c4',2,[-10,22,12],18);
-  const floor=new T.Mesh(new T.CircleGeometry(80,64),mat('#0e151b',{roughness:.6,metalness:.3}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;s.add(floor);
-  const ring=(n,r,y,o=0)=>Array.from({length:n},(_,i)=>{const a=(i/n)*6.2832+o;return V(Math.cos(a)*r,y,Math.sin(a)*r)});
-  const firms=ring(27,8.6,.9),sect=ring(20,12,0),agents=ring(15,4.7,5.2,.2).map((v,i)=>(v.y+=Math.sin(i*2.4)*.9,v)),core=V(0,9,0),HOT=6;
+  const NIGHT='#060912',s=stage(.42,[30,64]);s.background=new T.Color(NIGHT);s.fog.color.set(NIGHT);
+  s.add(new T.HemisphereLight('#8fa4e8','#0a0812',.55));sun(s,'#cdd6ff',2.1,[-12,24,10],19);
+  const violet=new T.Color('#b3a6ff'),pourpre=new T.Color('#a03cff'),bronze=new T.Color('#e0ad5a'),egee=new T.Color('#5fbde3'),white=new T.Color('#ffffff');
+  const mBronze=mat('#d9a04e',{metalness:.95,roughness:.3}),mMarble=mat('#ffffff',{roughness:.42,map:tex(marble(512,512,'#d9d6df','#5a5470',26)[0])});
+  const add=(g,m,sh=true)=>{const o=new T.Mesh(g,m);o.castShadow=sh;o.receiveShadow=true;s.add(o);return o};
+  const inst=(g,n,m)=>{const i=new T.InstancedMesh(g,m,n);i.castShadow=i.receiveShadow=true;i.frustumCulled=false;s.add(i);return i};
+  // sol d'obsidienne et médaillon gravé
+  const floor=add(new T.CircleGeometry(80,64),mat('#0b0f1c',{roughness:.24,metalness:.7}),false);floor.rotation.x=-Math.PI/2;
+  const [mc,mg]=marble(1024,1024,'#15172a','#8f86c9',34);mg.translate(512,512);mg.strokeStyle=mg.fillStyle='#e0ad5a';
+  for(const [r,w] of [[500,7],[404,4],[262,4]]){mg.lineWidth=w;mg.beginPath();mg.arc(0,0,r,0,7);mg.stroke()}
+  for(let i=0;i<48;i++){mg.save();mg.rotate(i/48*Math.PI*2);mg.translate(0,-452);mg.lineWidth=5;mg.beginPath();mg.moveTo(-28,26);mg.lineTo(-28,-26);mg.lineTo(20,-26);mg.lineTo(20,10);mg.lineTo(-10,10);mg.lineTo(-10,-8);mg.moveTo(-28,26);mg.lineTo(30,26);mg.stroke();mg.restore()}
+  mg.font="700 84px 'Cormorant Garamond',Georgia,serif";mg.textAlign='center';mg.textBaseline='middle';
+  const motto='ARKHELYS II · ATLAS · ';for(let i=0;i<motto.length*2;i++){mg.save();mg.rotate(i/(motto.length*2)*Math.PI*2);mg.fillText(motto[i%motto.length],0,-333);mg.restore()}
+  const medal=add(new T.CylinderGeometry(6,6.2,.24,96),[mBronze,mat('#ffffff',{map:tex(mc),roughness:.34,metalness:.25}),mBronze]);medal.position.y=.1;medal.rotation.y=Math.PI/2;
+  // colonnade : 20 secteurs, en hémicycle
+  const flute=new T.CylinderGeometry(.5,.58,1,80,1);{const q=flute.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),k=1-.09*Math.abs(Math.cos(Math.atan2(z,x)*10));q.setX(i,x*k);q.setZ(i,z*k)}flute.computeVertexNormals()}
+  const sect=Array.from({length:20},(_,i)=>{const a=-Math.PI/2+(i-9.5)*.18;return{x:Math.cos(a)*13.2,z:Math.sin(a)*13.2,a,h:3+2.6*Math.abs(Math.sin(i*1.9+.6))}});
+  const iS=inst(flute,20,mMarble),iB=inst(new T.BoxGeometry(1.5,.3,1.5),40,mMarble),iC=inst(new T.TorusGeometry(.56,.1,10,40),20,mat('#ffffff',{metalness:.9,roughness:.3}));
+  sect.forEach((q,i)=>{D.rotation.set(0,-q.a,0);D.scale.set(1,q.h,1);D.position.set(q.x,.3+q.h/2,q.z);D.updateMatrix();iS.setMatrixAt(i,D.matrix);D.scale.set(1,1,1);
+    D.position.y=.15;D.updateMatrix();iB.setMatrixAt(i*2,D.matrix);D.position.y=.45+q.h;D.updateMatrix();iB.setMatrixAt(i*2+1,D.matrix);
+    D.rotation.set(Math.PI/2,0,0);D.position.y=.2+q.h;D.updateMatrix();iC.setMatrixAt(i,D.matrix);iC.setColorAt(i,[bronze,egee,violet][i%3])});
+  // 27 dalles de marbre numérotées
+  const [ac,ag]=marble(1536,1024,'#e4e1e9','#5a5470',70);ag.textAlign='center';ag.textBaseline='middle';
+  const HOT=6,cards=Array.from({length:27},(_,i)=>{const a=i/27*6.2832,c=i%9,r=i/9|0,cw=1536/9,ch=1024/3,x=c*cw,y=r*ch;
+    ag.lineWidth=5;ag.strokeStyle='#a8762c';ag.strokeRect(x+13,y+13,cw-26,ch-26);ag.font="700 62px 'Cormorant Garamond',Georgia,serif";ag.fillStyle='#ffffff';ag.fillText(ROMAN(i+1),x+cw/2+2,y+ch/2+3,cw-44);ag.fillStyle='#4a3417';ag.fillText(ROMAN(i+1),x+cw/2,y+ch/2,cw-44);
+    const g=new T.PlaneGeometry(1.2,2.4),u=g.attributes.uv;for(let j=0;j<4;j++)u.setXY(j,(x+u.getX(j)*cw)/1536,1-(y+(1-u.getY(j))*ch)/1024);g.rotateX(-Math.PI/2);g.translate(0,.085,0);
+    return{g,x:Math.cos(a)*8.7,z:Math.sin(a)*8.7,a}});
+  const faceT=tex(ac),hotM=mat('#ffffff',{map:faceT,roughness:.4,emissive:'#8a2be2',emissiveIntensity:0}),faceM=mat('#ffffff',{map:faceT,roughness:.4});
+  const iF=inst(new T.BoxGeometry(1.24,.16,2.44),27,mat('#ffffff',{metalness:.6,roughness:.35}));
+  cards.forEach((c,i)=>{c.m=add(c.g,i===HOT?hotM:faceM,false)});
+  const halo=new T.PointLight('#a03cff',0,9,1.5);s.add(halo);
+  // 15 agents : sphères de porphyre cerclées de bronze
+  const agents=Array.from({length:15},(_,i)=>{const a=i/15*6.2832+.2;return V(Math.cos(a)*4.7,5.2+Math.sin(i*2.4)*.9,Math.sin(a)*4.7)}),core=V(0,9.6,0);
   const names=['Analyste financier','','Stratège','','Macro','','Risques','','Vérificateur','','Auditeur','','Chercheur quant','',''];
-  const inst=(g,n,m)=>{const i=new T.InstancedMesh(g,m,n);i.castShadow=true;i.receiveShadow=true;i.frustumCulled=false;s.add(i);return i};
-  const iF=inst(new T.BoxGeometry(1.15,1,1.15),27,mat('#ffffff',{roughness:.35,metalness:.3})),iS=inst(new T.BoxGeometry(1.7,1,1.7),20,mat('#ffffff',{roughness:.5})),iA=inst(new T.IcosahedronGeometry(.52,3),15,new T.MeshStandardMaterial({roughness:.25,metalness:.55}));
-  const cm=new T.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:.7,roughness:.25,metalness:.4,flatShading:true}),cMesh=new T.Mesh(new T.IcosahedronGeometry(1.25,1),cm);cMesh.position.copy(core);s.add(cMesh);
-  const cage=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(1.95,1)),new T.LineBasicMaterial({color:'#ffc58a',transparent:true,opacity:.5}));cage.position.copy(core);s.add(cage);
-  const lamp=new T.PointLight(ORANGE,60,30,1.6);lamp.position.copy(core);s.add(lamp);
-  for(const r of [10.3,6.9]){const m=new T.Mesh(new T.RingGeometry(r-.03,r+.03,128),new T.MeshBasicMaterial({color:'#3a4a5a'}));m.rotation.x=-Math.PI/2;m.position.y=.02;s.add(m)}
-  // liens : société -> 2 agents proches, agent -> orchestrateur
-  const links=[],near=f=>agents.map((v,i)=>[v.distanceTo(f),i]).sort((x,y)=>x[0]-y[0]);
-  firms.forEach((f,i)=>{const q=near(f);for(const j of [0,1+i%3])links.push({f:i,a:q[j][1],c:new T.QuadraticBezierCurve3(f,V(f.x*.95,4,f.z*.95),agents[q[j][1]])})});
+  const iA=inst(new T.SphereGeometry(.46,32,24),15,mat('#ffffff',{roughness:.22,metalness:.35})),iR=inst(new T.TorusGeometry(.7,.035,8,56),15,mBronze);
+  // au centre : le sceau d'Arkhelys
+  const seal=new T.Group();seal.position.copy(core);s.add(seal);const sealPart=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=true;seal.add(o);return o};
+  const plate=sealPart(new T.CylinderGeometry(1.95,1.95,.16,72),mat('#0a0f1c',{roughness:.2,metalness:.6}));plate.rotation.x=Math.PI/2;
+  sealPart(new T.TorusGeometry(2,.14,16,96),mBronze);
+  const pearls=new T.InstancedMesh(new T.SphereGeometry(.028,8,6),mBronze,96);for(let i=0;i<96;i++){const a=(i>>1)/48*6.2832;D.position.set(Math.cos(a)*1.66,Math.sin(a)*1.66,i%2?.1:-.1);D.rotation.set(0,0,0);D.scale.set(1,1,1);D.updateMatrix();pearls.setMatrixAt(i,D.matrix)}seal.add(pearls);
+  const P2=a=>a.map(([x,y])=>new T.Vector2((x-128)/60,(134-y)/60)),A=new T.Shape(P2([[128,66],[174,180],[185,180],[185,193],[143,193],[143,180],[152,180],[147,166],[109,166],[104,180],[113,180],[113,193],[71,193],[71,180],[82,180]]));A.holes.push(new T.Path(P2([[128,100],[112,149],[144,149]])));
+  const ag3=new T.ExtrudeGeometry(A,{depth:.42,bevelEnabled:true,bevelSize:.02,bevelThickness:.03,bevelSegments:2});ag3.translate(0,0,-.21);const mA=mBronze.clone();mA.emissive.set('#c07a1c');sealPart(ag3,mA);
+  const slot=sealPart(new T.BoxGeometry(.8,.09,.52),mat('#0a0f1c',{roughness:.3}));slot.position.y=-.4;
+  const lamp=new T.PointLight('#ffb765',70,26,1.6);lamp.position.set(0,8.4,3);s.add(lamp);const back=new T.PointLight('#5a48ff',38,30,1.5);back.position.set(0,7,-9);s.add(back);
+  const stars=new T.BufferGeometry(),sp=[];for(let i=0;i<500;i++){const a=rnd()*6.283,e=.05+rnd()*.9,r=58;sp.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}stars.setAttribute('position',new T.Float32BufferAttribute(sp,3));s.add(new T.Points(stars,new T.PointsMaterial({color:'#b9b4e6',size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:.7})));
+  // fils : dalle -> 2 agents proches, agent -> sceau
+  const LIFT=2.1,links=[],top=c=>V(c.x,LIFT,c.z);
+  cards.forEach((c,i)=>{const f=top(c),q=agents.map((v,j)=>[v.distanceTo(f),j]).sort((x,y)=>x[0]-y[0]);for(const j of [0,1+i%3])links.push({f:i,a:q[j][1],c:new T.QuadraticBezierCurve3(f,V(f.x*.95,4.6,f.z*.95),agents[q[j][1]])})});
   const hotA=new Set(links.filter(l=>l.f===HOT).map(l=>l.a));
-  agents.forEach((v,i)=>links.push({f:-1,a:i,c:new T.QuadraticBezierCurve3(v,V(v.x*.75,8.6,v.z*.75),core)}));
-  for(const l of links){l.hot=l.f===HOT||(l.f<0&&hotA.has(l.a));l.m=new T.Mesh(new T.TubeGeometry(l.c,28,l.hot?.035:.022,6),new T.MeshBasicMaterial({color:'#5f83ab',transparent:true,toneMapped:false}));l.n=l.m.geometry.index.count;s.add(l.m)}
-  const P=links.length*4,pulse=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:'#ffffff',toneMapped:false}),P);pulse.frustumCulled=false;s.add(pulse);
-  const c=new T.Color(),cold=new T.Color('#24313d'),blue=new T.Color('#8fc4ff'),steel=new T.Color('#7f95ab'),hot=new T.Color('#ff3b2a'),or=new T.Color(ORANGE),ok=new T.Color('#2fd39a'),verdict=['#2fd39a','#ffb02e','#e8443a'].map(x=>new T.Color(x)),v=V(0,0,0);
-  const hs=sect.map(()=>.5+rnd()*2.6);
-  return {s,exp:1.1,spin:.12,cam:shots([[[0,18,30],[0,4,0]],[[-17,10,22],[0,4.8,0]],[[18,10,17],[0,5.4,0]],[[8,16,23],[0,5.2,0]]]),
-    labels:[['Orchestrateur',[0,11.4,0],p=>p>.2],...names.map((n,i)=>[n,[agents[i].x*1.1,agents[i].y+1,agents[i].z*1.1],p=>n&&p>.28&&p<.45]),['Donnée modifiée',[firms[HOT].x,3.2,firms[HOT].z],p=>p>.58&&p<.75]],
-    update(p,t){const grow=ease(p,.08,.3),alarm=ease(p,.48,.56),wave=ease(p,.56,.68),done=ease(p,.8,.95),dim=alarm*(1-done);
-      sect.forEach((q,i)=>{const h=hs[i];D.position.set(q.x,h/2,q.z);D.rotation.set(0,-i/20*6.2832,0);D.scale.set(1,h,1);D.updateMatrix();iS.setMatrixAt(i,D.matrix);iS.setColorAt(i,c.copy(verdict[h>2.1?0:h>1.1?1:2]).lerp(cold,.25+.55*dim))});
-      firms.forEach((q,i)=>{const h=i===HOT?1.1+alarm*1.1*(1-.5*done):.7+.4*Math.sin(i*2.1)**2;D.position.set(q.x,h/2,q.z);D.rotation.set(0,-i/27*6.2832,0);D.scale.set(1,h,1);D.updateMatrix();iF.setMatrixAt(i,D.matrix);iF.setColorAt(i,i===HOT?c.copy(steel).lerp(hot,alarm).lerp(ok,done):c.copy(steel).lerp(cold,.75*dim))});
-      agents.forEach((q,i)=>{const h=hotA.has(i),k=h?1+.35*wave*(1-done)+.06*Math.sin(t*5)*wave*(1-done):1;D.position.copy(q);D.position.y+=Math.sin(t*.8+i)*.08;D.rotation.set(0,0,0);D.scale.setScalar(k);D.updateMatrix();iA.setMatrixAt(i,D.matrix);iA.setColorAt(i,h?c.copy(blue).lerp(or,wave).lerp(ok,done):c.copy(blue).lerp(cold,.8*dim))});
-      for(const q of [iS,iF,iA])q.instanceMatrix.needsUpdate=q.instanceColor.needsUpdate=true;
-      cMesh.rotation.set(t*.2,t*.3,0);cage.rotation.set(-t*.12,t*.16,0);cm.emissiveIntensity=.7+1.1*ease(p,.68,.76)*(1-.4*done);
-      let n=0;for(const l of links){const g=l.f<0?ease(grow,.5,1):ease(grow,0,.7);l.m.geometry.setDrawRange(0,Math.floor(l.n*g/6)*6);l.m.material.color.set('#5f83ab').lerp(hot,l.hot?alarm:0).lerp(ok,l.hot?done:0);l.m.material.opacity=l.hot?.55+.4*alarm:.5-.42*dim;
-        for(let j=0;j<4;j++){const u=(t*(l.hot&&dim>.3?.5:.22)+j/4+l.a*.13+l.f*.07+9)%1,z=g>=.99&&(l.hot||dim<.5)?(l.hot?.1:.065):0;l.c.getPoint(u,v);D.position.copy(v);D.rotation.set(0,0,0);D.scale.setScalar(z);D.updateMatrix();pulse.setMatrixAt(n++,D.matrix)}}
+  agents.forEach((v,i)=>links.push({f:-1,a:i,c:new T.QuadraticBezierCurve3(v,V(v.x*.75,8.8,v.z*.75),V(v.x*.06,core.y-1.9,v.z*.06))}));
+  for(const l of links){l.hot=l.f===HOT||(l.f<0&&hotA.has(l.a));l.m=new T.Mesh(new T.TubeGeometry(l.c,28,l.hot?.036:.02,6),new T.MeshBasicMaterial({color:egee,transparent:true,toneMapped:false}));l.n=l.m.geometry.index.count;s.add(l.m)}
+  const pulse=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:'#ffffff',toneMapped:false}),links.length*4);pulse.frustumCulled=false;s.add(pulse);
+  const c=new T.Color(),cold=new T.Color('#1b1d33'),porph=new T.Color('#8d78f0'),v=V(0,0,0);
+  return {s,exp:1.15,spin:.12,cam:shots([[[0,15,29],[0,4.6,0]],[[-15,9.5,22],[0,5.2,0]],[[16.5,10,18],[0,5.6,0]],[[6,13,24],[0,5.4,0]]]),
+    labels:[['Orchestrateur',[0,12.5,0],p=>p>.2],...names.map((n,i)=>[n,[agents[i].x*1.1,agents[i].y+1,agents[i].z*1.1],p=>n&&p>.28&&p<.45]),['Donnée modifiée',[cards[HOT].x,4.6,cards[HOT].z],p=>p>.58&&p<.75]],
+    update(p,t){const grow=ease(p,.16,.34),alarm=ease(p,.48,.56),wave=ease(p,.56,.68),done=ease(p,.8,.95),dim=alarm*(1-done);
+      cards.forEach((q,i)=>{const h=i===HOT,up=ease(p,.03+i*.0045,.14+i*.0045),k=h?up:up*(1-dim),y=.34+k*(LIFT-.34)+(h?alarm*.9*(1-done):0)+k*Math.sin(t*.9+i*.7)*.09;
+        D.position.set(q.x,y,q.z);D.rotation.set(0,Math.PI/2-q.a,0);D.rotateX(k*.62+(h?.25*dim:0));D.scale.set(1,1,1);D.updateMatrix();iF.setMatrixAt(i,D.matrix);iF.setColorAt(i,h?c.copy(bronze).lerp(pourpre,alarm).lerp(bronze,done):c.copy(bronze).lerp(cold,.7*dim));q.m.position.copy(D.position);q.m.quaternion.copy(D.quaternion);if(h){halo.position.set(q.x*.94,y+1.2,q.z*.94);halo.intensity=26*dim}});
+      hotM.emissiveIntensity=.55*dim;faceM.color.copy(white).lerp(cold,.62*dim);
+      agents.forEach((q,i)=>{const h=hotA.has(i),k=h?1+.4*wave*(1-done)+.05*Math.sin(t*5)*wave*(1-done):1;D.position.copy(q);D.position.y+=Math.sin(t*.8+i)*.08;D.rotation.set(0,0,0);D.scale.setScalar(k);D.updateMatrix();iA.setMatrixAt(i,D.matrix);iA.setColorAt(i,h?c.copy(porph).lerp(pourpre,wave).lerp(bronze,done):c.copy(porph).lerp(cold,.75*dim));
+        D.rotation.set(1.2+Math.sin(t*.5+i)*.35,t*.35+i,0);D.updateMatrix();iR.setMatrixAt(i,D.matrix)});
+      for(const q of [iF,iA])q.instanceMatrix.needsUpdate=q.instanceColor.needsUpdate=true;iR.instanceMatrix.needsUpdate=true;
+      seal.rotation.y=Math.atan2(cam.position.x,cam.position.z)*.8+Math.sin(t*.45)*.22;mA.emissiveIntensity=.12+.75*ease(p,.68,.76)*(1-.55*done);lamp.intensity=70+70*ease(p,.68,.76)*(1-.6*done);
+      let n=0;for(const l of links){const g=l.f<0?ease(grow,.5,1):ease(grow,0,.7);l.m.geometry.setDrawRange(0,Math.floor(l.n*g/6)*6);l.m.material.color.copy(egee).lerp(pourpre,l.hot?alarm:0).lerp(bronze,l.hot?done:0);l.m.material.opacity=l.hot?.6+.4*alarm:.42*(1-.92*dim);
+        for(let j=0;j<4;j++){const u=(t*(l.hot&&dim>.3?.5:.22)+j/4+l.a*.13+l.f*.07+9)%1,z=g>=.99&&(l.hot||dim<.5)?(l.hot?.1:.055):0;l.c.getPoint(u,v);D.position.copy(v);D.rotation.set(0,0,0);D.scale.setScalar(z);D.updateMatrix();pulse.setMatrixAt(n++,D.matrix)}}
       pulse.instanceMatrix.needsUpdate=true}};
 }
 
 /* ---------- défilement et rendu ---------- */
+if(hosts.some(h=>h.dataset.scene==='arkhelys'))await serif();
 const EN={"Couverture": "Roofing", "Panneaux solaires": "Solar panels", "Poutres treillis": "Truss beams", "Eau froide": "Cold water", "Eau chaude": "Hot water", "Coude à 90°": "90° elbow", "Bride": "Flange", "Té": "Tee", "Manomètre": "Pressure gauge", "Vidange": "Drain", "Vanne papillon": "Butterfly valve", "Mesure": "Measured", "Simulation": "Simulated", "Nouvelle enveloppe": "New envelope", "Orchestrateur": "Orchestrator", "Donnée modifiée": "Changed figure", "Analyste financier": "Financial analyst", "Stratège": "Strategist", "Macro": "Macro", "Risques": "Risk", "Vérificateur": "Fact-checker", "Auditeur": "Auditor", "Chercheur quant": "Quant researcher"};
 const makers={gymnase,collecteur,campus,arkhelys},built=new Map();
 function get(h){if(!built.has(h)){const o=makers[h.dataset.scene]();o.stage=h.querySelector('.s3d-stage');o.box=h.querySelector('.s3d-labels');o.k=null;

@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://maximesamiez.github.io/pp-github.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet"/>
 <style>
 :root[data-theme="dark"]{--bg:#080c10;--bg2:#0d1117;--bg3:#131920;--card:#111820;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--text:#e8edf2;--text2:#8a9ab0;--text3:#4a5a6a;--accent:#ff8c1a;--accent2:#cc6a00;--accent3:rgba(255,140,26,0.08);--accent4:rgba(255,140,26,0.15);--green:#00e5a0;--sidebar:#0a0f14;--sidebar-border:rgba(255,255,255,0.06);--tag-bg:rgba(255,140,26,0.1);--tag-color:#ff8c1a;--search-bg:rgba(255,255,255,0.04);--hl:rgba(255,140,26,0.25);}
 :root[data-theme="light"]{--bg:#f0f4f8;--bg2:#ffffff;--bg3:#e8eef4;--card:#ffffff;--border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.12);--text:#0f1923;--text2:#4a5a6a;--text3:#8a9aaa;--accent:#0077aa;--accent2:#005580;--accent3:rgba(0,119,170,0.06);--accent4:rgba(0,119,170,0.12);--green:#007a50;--sidebar:#e4eaf0;--sidebar-border:rgba(0,0,0,0.08);--tag-bg:rgba(0,119,170,0.08);--tag-color:#0077aa;--search-bg:rgba(0,0,0,0.04);--hl:rgba(0,119,170,0.2);}
@@ -399,6 +399,30 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
   .s3d{margin-left:-1rem;margin-right:-1rem;}
   .home-extras .s3d{margin-left:-2.2rem;margin-right:-2.2rem;}
 }
+.s3d[data-scene="arkhelys"]{background:#060912;}
+.s3d[data-scene="arkhelys"] h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:clamp(1.9rem,3vw,2.5rem);line-height:1.02;}
+.s3d[data-scene="arkhelys"] .s3d-step:first-child h3{font-size:clamp(2.3rem,4vw,3.3rem);}
+.s3d[data-scene="arkhelys"] .s3d-step:first-child h3::after{content:'';display:block;width:132px;height:8px;margin-top:1rem;background:linear-gradient(90deg,#b3a6ff 40px,transparent 40px 46px,#e0ad5a 46px 86px,transparent 86px 92px,#5fbde3 92px);}
+.s3d[data-scene="arkhelys"] .s3d-skip{border-color:#b3a6ff;}
+
+/* CLAUDE */
+.claude-card{scroll-margin-top:1.5rem;background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:2.2rem 2rem;margin-bottom:4rem;}
+.claude-head{display:flex;gap:1.3rem;align-items:flex-start;margin-bottom:1.8rem;}
+.claude-logo{width:52px;height:52px;flex:none;}
+.claude-lead{font-size:1rem;line-height:1.6;color:var(--text2);max-width:62ch;}
+.claude-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8rem;border-top:1px solid var(--border2);padding-top:1.5rem;}
+.claude-grid h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.02rem;color:var(--text);margin-bottom:.5rem;}
+.claude-grid p{font-size:.9rem;line-height:1.6;color:var(--text2);}
+.claude-link{margin-top:.6rem;min-height:44px;padding:0;border:0;background:none;color:var(--accent);font:600 .88rem 'Inter',sans-serif;cursor:pointer;}
+.claude-link:hover{text-decoration:underline;text-underline-offset:3px;}
+.claude-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.claude-certs{list-style:none;display:grid;gap:.8rem;}
+.claude-certs li{display:flex;gap:.65rem;align-items:flex-start;}
+.claude-certs strong{display:block;font-size:.9rem;font-weight:600;line-height:1.35;color:var(--text);}
+.claude-certs small{font-size:.8rem;color:var(--text2);}
+.tech-logo{width:36px;height:36px;display:block;margin:0 auto .6rem;}
+@media(max-width:1000px){.claude-grid{grid-template-columns:minmax(0,1fr);gap:1.3rem;}}
+@media(max-width:768px){.claude-card{padding:1.5rem 1.2rem;}.claude-head{gap:.9rem;}.claude-logo{width:38px;height:38px;}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -515,7 +539,7 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
         <div class="hero-ey"><span><span id="ey1">PMO Analyste chez</span> <a href="https://www.migso-pcubed.com/fr/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">MIGSO-PCUBED</a> <span id="ey2">depuis septembre 2026 · Var (83)</span></span></div>
         <h1>Maxime<br/>Samiez<span class="al" id="hero-sub">Ingénieur Bâtiments Intelligents & Durables</span></h1>
         <p class="hero-desc"><span id="hd1">Diplômé Ingénieur de </span><a id="hdl" href="https://polytech.univ-cotedazur.fr/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">l'Ecole Polytechnique Universitaire de l'Université Côte d'Azur</a><span id="hd2">, spécialité Bâtiments. Passionné par l'analyse de données, la construction, la gestion de projet, l'énergie, les matières premières, l'industrie et la technologie.</span></p>
-        <div class="hero-tags"><span class="htag">Anglais B2</span><span class="htag">Permis B</span></div>
+        <div class="hero-tags"><span class="htag">Anglais B2</span><span class="htag">Permis B</span><span class="htag" data-fr="IA au quotidien : Claude" data-en="Daily AI user: Claude">IA au quotidien : Claude</span></div>
         <div class="hero-cta">
           <button class="btn-primary" onclick="return showSec('experience', document.getElementById('nav-exp'))" data-fr="Voir les projets →" data-en="View projects →">Voir les projets →</button>
           <button class="btn-ghost" onclick="return showSec('formation', document.getElementById('nav-form'))" data-fr="Mon parcours" data-en="My journey">Mon parcours</button>
@@ -545,6 +569,32 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
         </div>
       </div>
 
+      <!-- CLAUDE -->
+      <section class="claude-card reveal" id="sec-claude" aria-label="Claude">
+        <div class="claude-head">
+          <svg class="claude-logo" viewBox="0 0 24 24" fill="#D97757" role="img" aria-label="Claude"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>
+          <div>
+            <h2 class="home-sec-title claude-title" data-fr="Claude, l&#x27;outil que j&#x27;utilise le plus" data-en="Claude, the tool I use most">Claude, l'outil que j'utilise le plus</h2>
+            <p class="claude-lead" data-fr="J&#x27;utilise l&#x27;IA d&#x27;Anthropic tous les jours pour analyser, coder et automatiser, et je suis ses évolutions au quotidien." data-en="I use Anthropic&#x27;s AI every day to analyse, code and automate, and I follow its progress daily.">J'utilise l'IA d'Anthropic tous les jours pour analyser, coder et automatiser, et je suis ses évolutions au quotidien.</p>
+          </div>
+        </div>
+        <div class="claude-grid">
+          <div>
+            <h3 data-fr="Ce que je construis avec" data-en="What I build with it">Ce que je construis avec</h3>
+            <p data-fr="Arkhelys II : 15 agents IA spécialisés, coordonnés par un orchestrateur, pour analyser les marchés. Les scènes 3D de ce site sont aussi codées avec Claude." data-en="Arkhelys II: 15 specialised AI agents, coordinated by an orchestrator, to analyse markets. The 3D scenes on this site are also coded with Claude.">Arkhelys II : 15 agents IA spécialisés, coordonnés par un orchestrateur, pour analyser les marchés. Les scènes 3D de ce site sont aussi codées avec Claude.</p>
+            <button type="button" class="claude-link" onclick="document.getElementById('arkhelys').scrollIntoView({behavior:'smooth',block:'start'})"><span data-fr="Voir Arkhelys II →" data-en="See Arkhelys II →">Voir Arkhelys II →</span></button>
+          </div>
+          <div>
+            <h3 data-fr="Ma veille sur l&#x27;IA" data-en="How I keep up with AI">Ma veille sur l'IA</h3>
+            <p data-fr="Nouveaux modèles, nouvelles fonctions, agents : je suis les annonces au quotidien et j&#x27;applique ce qui sert à mes projets personnels." data-en="New models, new features, agents: I follow announcements daily and apply what is useful to my personal projects.">Nouveaux modèles, nouvelles fonctions, agents : je suis les annonces au quotidien et j'applique ce qui sert à mes projets personnels.</p>
+          </div>
+          <div>
+            <h3 data-fr="Mes certifications" data-en="My certifications">Mes certifications</h3>
+            <ul class="claude-certs"><li><span class="cert-badge">CERT</span><span><strong>Claude 101</strong><small>Anthropic</small></span></li><li><span class="cert-badge">CERT</span><span><strong>AI Fluency: Framework &amp; Foundations</strong><small>Anthropic</small></span></li></ul>
+          </div>
+        </div>
+      </section>
+
 <div class="s3d" data-scene="gymnase">
   <div class="s3d-stage"><div class="s3d-labels" aria-hidden="true"></div></div>
   <div class="s3d-steps">
@@ -567,6 +617,7 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
       </div>
       <div class="domain-label reveal" data-fr="Données &amp; automatisation" data-en="Data &amp; automation">Données &amp; automatisation</div>
       <div class="tech-stack reveal" style="margin-bottom:1.6rem;">
+        <div class="tech-item"><svg class="tech-logo" viewBox="0 0 24 24" fill="#D97757" role="img" aria-label="Claude"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><div class="tech-item-name">Claude</div><div class="tech-item-cat" data-fr="IA · Agents" data-en="AI · Agents">IA · Agents</div></div>
         <div class="tech-item"><img src="images/logo-excel.png" alt="Excel VBA" loading="lazy"/><div class="tech-item-name">Excel · VBA</div><div class="tech-item-cat" data-fr="Automatisation" data-en="Automation">Automatisation</div></div>
         <div class="tech-item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python" loading="lazy"/><div class="tech-item-name">Python</div><div class="tech-item-cat" data-fr="Data · ML" data-en="Data · ML">Data · ML</div></div>
         <div class="tech-item"><img src="images/logo-influxdb.png" alt="InfluxDB" loading="lazy"/><div class="tech-item-name">InfluxDB</div><div class="tech-item-cat" data-fr="Séries temporelles" data-en="Time series">Séries temporelles</div></div>
@@ -1220,10 +1271,6 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
       <div class="sec-kicker" id="kv">Thématiques suivies</div>
       <h2 class="sec-title" id="tv">Veille pro</h2>
     </div>
-    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;font-size:.78rem;color:var(--text3);">
-      <span style="font-family:'DM Mono',monospace;font-size:.62rem;background:var(--green);color:var(--bg);padding:.12rem .45rem;border-radius:3px;font-weight:500;">CERT</span>
-      <span id="cert-legend">Certification obtenue en ligne</span>
-    </div>
     <div class="int-card reveal" id="arkhelys" style="margin-bottom:1.4rem;border-color:var(--accent4);">
       <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;">
         <img src="images/logo-arkhelys-ii.png" alt="Arkhelys II" style="height:48px;width:auto;" onerror="this.style.display='none'"/>
@@ -1249,8 +1296,8 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
   <div class="s3d-stage"><div class="s3d-labels" aria-hidden="true"></div></div>
   <div class="s3d-steps">
     <div class="s3d-step"><div><h3 data-fr="Arkhelys II, vu de l&#x27;intérieur" data-en="Inside Arkhelys II">Arkhelys II, vu de l'intérieur</h3><p data-fr="27 sociétés suivies, 20 secteurs notés, 15 agents IA et un orchestrateur." data-en="27 companies tracked, 20 sectors rated, 15 AI agents and one orchestrator.">27 sociétés suivies, 20 secteurs notés, 15 agents IA et un orchestrateur.</p><button type="button" class="s3d-skip" data-fr="Passer l&#x27;animation" data-en="Skip the animation">Passer l'animation</button></div></div>
-    <div class="s3d-step"><div><h3 data-fr="Les données montent" data-en="Data flows up">Les données montent</h3><p data-fr="Chaque société alimente les agents, qui transmettent leur analyse au centre." data-en="Each company feeds the agents, which pass their analysis to the centre.">Chaque société alimente les agents, qui transmettent leur analyse au centre.</p></div></div>
-    <div class="s3d-step"><div><h3 data-fr="Un chiffre change" data-en="A figure changes">Un chiffre change</h3><p data-fr="Une société passe au rouge. Seuls les agents concernés se réveillent." data-en="One company turns red. Only the agents concerned wake up.">Une société passe au rouge. Seuls les agents concernés se réveillent.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Les données montent" data-en="Data flows up">Les données montent</h3><p data-fr="Les 27 dalles de marbre sont les sociétés suivies. Elles se soulèvent et alimentent les agents." data-en="The 27 marble slabs are the companies tracked. They rise and feed the agents.">Les 27 dalles de marbre sont les sociétés suivies. Elles se soulèvent et alimentent les agents.</p></div></div>
+    <div class="s3d-step"><div><h3 data-fr="Un chiffre change" data-en="A figure changes">Un chiffre change</h3><p data-fr="Une dalle s&#x27;illumine en pourpre. Seuls les agents concernés se réveillent." data-en="One slab glows purple. Only the agents concerned wake up.">Une dalle s'illumine en pourpre. Seuls les agents concernés se réveillent.</p></div></div>
     <div class="s3d-step"><div><h3 data-fr="L&#x27;analyse est refaite" data-en="The analysis is redone">L'analyse est refaite</h3><p data-fr="L&#x27;orchestrateur relance ce qui dépend de ce chiffre, et rien d&#x27;autre." data-en="The orchestrator reruns what depends on that figure, and nothing else.">L'orchestrateur relance ce qui dépend de ce chiffre, et rien d'autre.</p><p data-fr="Hauteurs, couleurs et liens illustratifs." data-en="Illustrative heights, colours and links.">Hauteurs, couleurs et liens illustratifs.</p></div></div>
   </div>
 </div>
@@ -1278,10 +1325,6 @@ body.sb-collapsed .sb-collapser svg{transform:rotate(180deg);}
         <span class="int-icon">🔬</span>
         <div class="int-title" id="i4t">Progrès Technique & Innovation</div>
         <div class="int-desc" id="i4d">Veille active sur les secteurs d'avenir : logistique, production d'énergie, minier, spatial, IA & agentique, biotechnologies, robotique et défense.</div>
-        <ul class="cert-list">
-          <li class="cert-item"><span class="cert-badge">CERT</span><div><div class="cert-name">Claude AI 101</div><div class="cert-org">Anthropic</div></div></li>
-          <li class="cert-item"><span class="cert-badge">CERT</span><div><div class="cert-name">AI Fluency</div><div class="cert-org">Anthropic</div></div></li>
-        </ul>
         <button class="detail-btn" onclick="toggleDetail('i4-detail',this)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           <span data-fr="En savoir plus" data-en="Learn more">En savoir plus</span>
@@ -1370,7 +1413,6 @@ fr:{
 'kf':'Cursus académique','tf':'Formation','ke':'Parcours professionnel','te':'Expériences',
 'kv':'Thématiques suivies','tv':'Veille pro',
 'ki':'Loisirs & Passions','ti':"Centres d'intérêts",'sr-label':'Résultats de recherche',
-'cert-legend':'Certification obtenue en ligne',
 'd1t':'Ingénieur Bâtiments Intelligents et Durables','d1s':'BAC+5 · Sophia-Antipolis',
 'd1b1':'Outils : Revit · AutoCAD · Robot Structural · Pleiades · Access SQL',
 "d1b2":"Projet de fin d'année : conception d'un ouvrage multifonction — gymnase, logements et laboratoire",
@@ -1422,7 +1464,6 @@ en:{
 'kf':'Academic curriculum','tf':'Education','ke':'Professional journey','te':'Experience',
 'kv':'Topics followed','tv':'Pro Watch',
 'ki':'Hobbies & Passions','ti':'Interests','sr-label':'Search results',
-'cert-legend':'Online certification',
 'd1t':'Smart & Sustainable Buildings Engineer','d1s':'BAC+5 · Sophia-Antipolis',
 'd1b1':'Tools: Revit · AutoCAD · Robot Structural · Pleiades · Access SQL',
 "d1b2":"Final-year project: design of a multi-function building — gymnasium, housing and laboratory",
@@ -1486,6 +1527,7 @@ function setLang(l){
 }
 
 const IDX=[
+{sec:'claude',fr:'Claude Anthropic IA intelligence artificielle agents certification Claude 101 AI Fluency veille automatisation Arkhelys',en:'Claude Anthropic AI artificial intelligence agents certification Claude 101 AI Fluency automation Arkhelys'},
 {sec:'formation',fr:'Polytech Nice Sophia ingénieur bâtiment BIM Revit AutoCAD Pleiades hydraulique thermique structure acoustique électricité béton Python simulation',en:'Polytech Nice Sophia building engineer BIM Revit AutoCAD Pleiades hydraulics structure acoustics electricity Python simulation'},
 {sec:'formation',fr:'Université Sherbrooke échange Canada génie civil matériaux hydraulique estimation PRF écomatériaux',en:'Sherbrooke University exchange Canada civil engineering materials hydraulics estimation PRF ecomaterials'},
 {sec:'experience',fr:'MIGSO-PCUBED consultant PMO planificateur défense dette technique 2026',en:'MIGSO-PCUBED PMO consultant planner defence technical debt 2026'},
@@ -1497,7 +1539,7 @@ const IDX=[
 {sec:'experience',fr:'AXID stage électronique panneaux solaires photovoltaïque Sophia-Antipolis 2021',en:'AXID internship electronics solar panels photovoltaic Sophia-Antipolis 2021'},
 {sec:'veille',fr:'finance marchés futures options CME Group certificat instruments financiers indices analyse technique',en:'finance markets futures options CME Group certificate financial instruments indices technical analysis'},
 {sec:'veille',fr:'énergie ressources géopolitique thermodynamique croissance dette minerais terres rares antimoine cobalt',en:'energy resources geopolitics thermodynamics growth debt minerals rare earths antimony cobalt'},
-{sec:'veille',fr:'progrès technique IA spatial biotechnologies défense robotique fusion quantique Anthropic',en:'technical progress AI space biotech defence robotics fusion quantum Anthropic'},
+{sec:'veille',fr:'progrès technique IA spatial biotechnologies défense robotique fusion quantique',en:'technical progress AI space biotech defence robotics fusion quantum'},
 {sec:'veille',fr:'entrepreneuriat modèles économiques TAM SAM SOM CAGR EBITDA bilan compte résultat projections',en:'entrepreneurship business models TAM SAM SOM CAGR EBITDA balance sheet income statement projections'},
 {sec:'interests',fr:'sport nature randonnée jeux société fantaisie loisirs passions',en:'sport nature hiking board games fantasy hobbies passions'},
 ];
@@ -1580,6 +1622,7 @@ document.getElementById('search').addEventListener('input',function(){
   if(!hits.length){rEl.classList.remove('visible');nEl.classList.add('visible');return;}
   nEl.classList.remove('visible');rEl.classList.add('visible');
   const secNames={
+    claude:lang==='fr'?'Claude & IA':'Claude & AI',
     formation:lang==='fr'?'Formation':'Education',
     experience:lang==='fr'?'Expériences':'Experience',
     'exp-migso':'MIGSO-PCUBED','exp-cstb':'CSTB','exp-patie':'Patie Michel','exp-axid':'AXID',
@@ -1591,7 +1634,7 @@ document.getElementById('search').addEventListener('input',function(){
   document.getElementById('sr-list').innerHTML=uniq.map(h=>{
     const txt=(lang==='en'?h.en:h.fr);
     const hl=txt.replace(new RegExp('('+q+')','gi'),'<span class="hl">$1</span>');
-    const navId=h.sec==='exp-migso'?'nav-migso':h.sec==='exp-cstb'?'nav-cstb':h.sec==='exp-patie'?'nav-patie':h.sec==='exp-axid'?'nav-axid':h.sec==='veille'?'nav-veille':h.sec==='interests'?'nav-interests':'nav-exp';
+    const navId=h.sec==='claude'?'nav-home':h.sec==='exp-migso'?'nav-migso':h.sec==='exp-cstb'?'nav-cstb':h.sec==='exp-patie'?'nav-patie':h.sec==='exp-axid'?'nav-axid':h.sec==='veille'?'nav-veille':h.sec==='interests'?'nav-interests':'nav-exp';
     return `<div class="sr-item" onclick="showSec('${h.sec}',document.getElementById('${navId}'))"><div class="sr-sec">${secNames[h.sec]||h.sec}</div><div class="sr-text">${hl.substring(0,120)}…</div></div>`;
   }).join('');
 });
