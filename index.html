@@ -1570,7 +1570,7 @@ function showSec(id,el){
     triggerReveal();
   }else{
     const sec=document.getElementById('sec-'+id);
-    if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
+    if(sec) requestAnimationFrame(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}));
     if(el){el.classList.add('active');el.setAttribute('aria-current','page');}
   }
   document.getElementById('search-results').classList.remove('visible');
