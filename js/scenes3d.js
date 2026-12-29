@@ -277,7 +277,7 @@ function arkhelys(){
   for(const b of beams){const m=new T.Mesh(b.geometry,b.material);m.position.copy(b.position);m.rotation.copy(b.rotation);mirror.add(m)}
   // 27 dalles de marbre numérotées
   const [ac,ag]=marble(1536,1024,'#1b1e27','#a9adbb',30);ag.textAlign='center';ag.textBaseline='middle';
-  const IN=[8,7,6,5],cards=Array.from({length:27},(_,i)=>{const a=i/27*6.2832,c=i%9,r=i/9|0,cw=1536/9,ch=1024/3,x=c*cw,y=r*ch;
+  const IN=[6],cards=Array.from({length:27},(_,i)=>{const a=i/27*6.2832,c=i%9,r=i/9|0,cw=1536/9,ch=1024/3,x=c*cw,y=r*ch;
     ag.lineWidth=2;ag.strokeStyle='#b8935a';ag.strokeRect(x+13,y+13,cw-26,ch-26);ag.font="600 54px 'Cormorant Garamond',Georgia,serif";ag.fillStyle='#d8b57c';ag.fillText(ROMAN(i+1),x+cw/2,y+ch/2,cw-44);
     const g=new T.PlaneGeometry(1.17,2.37),u=g.attributes.uv;for(let j=0;j<4;j++)u.setXY(j,(x+u.getX(j)*cw)/1536,1-(y+(1-u.getY(j))*ch)/1024);g.rotateX(-Math.PI/2);g.translate(0,.036,0);
     return{g,x:Math.cos(a)*8.7,z:Math.sin(a)*8.7,a}});
@@ -295,7 +295,7 @@ function arkhelys(){
   const arcAt=(u,r=RA)=>V(Math.cos(u*UN)*r,0,-Math.sin(u*UN)*r);
   // tronçon i : de l'étape i à la suivante, le dernier referme la boucle
   const segs=path.map((_,i)=>{const pts=Array.from({length:13},(_,j)=>arcAt(i+j/12)),m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.034,8),new T.MeshBasicMaterial({color:path[(i+1)%12].col,toneMapped:false}));m.visible=false;ring.add(m);return m});
-  const iA=inst(new T.SphereGeometry(1,28,20),33,mat('#ffffff',{roughness:.28,metalness:.55}));
+  const iA=inst(new T.SphereGeometry(1,28,20),37,mat('#ffffff',{roughness:.28,metalness:.55}));
   const rods=aides.map(a=>{const m=new T.Mesh(new T.CylinderGeometry(.012,.012,1,6),new T.MeshBasicMaterial({color:a.col,transparent:true}));s.add(m);return m});
   // la réflexion entre agents : trois tours en spirale, la sortie de l'un devient l'entrée du suivant
   const TURNS=3,NA=6,who=[['Macro',CL,1],['Secteur',CL,0],['Risques',CL,1],['Stratège',CL,2],['Avocat du diable',CL,2],['Mes idées',ME,2]].map(([n,col,k])=>({n,col,k,l:V(0,0,0)}));
@@ -314,18 +314,20 @@ function arkhelys(){
   const slot=sealPart(new T.BoxGeometry(.8,.09,.3),mat('#0a0f1c',{roughness:.3}));slot.position.y=-.4;
   const lamp=new T.PointLight('#ffc98a',34,24,1.6);lamp.position.set(0,6.2,2);s.add(lamp);const back=new T.PointLight('#8d86d8',26,30,1.4);back.position.set(0,3.4,-11.6);s.add(back);
   // fils : ma demande -> première étape ; le site remet à jour toutes les dalles
-  const LIFT=1.7,links=[],FRONT=6.5/27*6.2832;
+  const LIFT=1.7,links=[],FRONT=6/27*6.2832;
   const tube=(c,r,k,i)=>{const m=new T.Mesh(new T.TubeGeometry(c,28,r,6),new T.MeshBasicMaterial({color:k?egee:bronze,transparent:true,toneMapped:false}));s.add(m);links.push({c,m,k,i,n:m.geometry.index.count})};
-  for(const i of IN){const q=cards[i];tube(new T.QuadraticBezierCurve3(V(q.x,LIFT+.4,q.z),V(q.x*.95,3.7,q.z*.95),V(Math.cos(FRONT)*RA,YA,Math.sin(FRONT)*RA)),.014,1,i)}
+  // une carte = une société ; mes apports arrivent dessus, puis elle entre dans la chaîne
+  const card=cards[IN[0]],feed=[['Articles',-1,3.4],['Données',-1,1.75],['Sources',1,3.4],['Mes avis',1,1.75]].map(([n,d,y])=>{const w=3.3*d;return{n,q:V(card.x+Math.sin(card.a)*w,y,card.z-Math.cos(card.a)*w),l:V(0,0,0)}});
+  tube(new T.QuadraticBezierCurve3(V(card.x,LIFT+.4,card.z),V(card.x*.95,3.7,card.z*.95),V(Math.cos(FRONT)*RA,YA,Math.sin(FRONT)*RA)),.016,1,0);
+  feed.forEach((f,i)=>tube(new T.QuadraticBezierCurve3(f.q,V((f.q.x+card.x)/2,f.q.y+.25,(f.q.z+card.z)/2),V(card.x+(f.q.x-card.x)*.16,LIFT+.5+(f.q.y-2.1)*.3,card.z+(f.q.z-card.z)*.16)),.014,1,i+1));
   cards.forEach((c,i)=>tube(new T.QuadraticBezierCurve3(V(Math.cos(c.a)*RA,YA,Math.sin(c.a)*RA),V(c.x*.96,4.2,c.z*.96),V(c.x,LIFT,c.z)),.007,0,i));
   const pulse=new T.InstancedMesh(new T.SphereGeometry(1,10,8),new T.MeshBasicMaterial({color:'#e9dcc6',toneMapped:false}),links.length*3+9+8);pulse.frustumCulled=false;s.add(pulse);
   const c=new T.Color(),edge=new T.Color('#5d4a2e'),cold=new T.Color('#2a2b31'),idle=new T.Color('#6b5638'),glow=new T.Color(),v=V(0,0,0);
   // u : étape placée face à la caméra ; hd : étape atteinte
   let u=0,hd=-1,near=3,it=0;
-  const feed=['Articles','Données','Sources','Mes avis'].map((n,j)=>({n,i:IN[j],l:V(0,0,0)}));
   const at=(p,l)=>{let r=l[0][1];for(let i=1;i<l.length;i++)r+=(l[i][1]-l[i-1][1])*ease(p,l[i-1][0],l[i][0]);return r};
   const seen=(i,p)=>p>.13&&it<.3&&Math.abs(i-u)<near&&hd>=i-.3;
-  return {s,exp:1.15,spin:.07,cam:shots([[[0,7.2,30],[0,4.5,0]],[[-2,7.8,24],[0,4,0]],[[2.5,8.6,23],[0,4.1,0]],[[-1.5,10,21],[0,3.7,0]],[[-2.5,9.4,25],[0,3.9,0]],[[2.5,8,23],[0,4.2,0]]]),
+  return {s,exp:1.15,spin:.07,cam:shots([[[0,7.2,30],[0,4.5,0]],[[2.5,7.8,24],[0,4,0]],[[2.5,8.6,23],[0,4.1,0]],[[-1.5,10,21],[0,3.7,0]],[[-2.5,9.4,25],[0,3.9,0]],[[2.5,8,23],[0,4.2,0]]]),
     labels:[...path.map((q,i)=>[q.n,q.l,p=>seen(i,p)]),...aides.map(a=>[a.n,a.l,p=>seen(a.i,p)]),...feed.map(q=>[q.n,q.l,p=>p>.16&&p<.27]),...who.map(q=>[q.n,q.l,p=>it>(q.k*NA+NA)/18.5])],
     update(p,t){
       near=wide?2.4:W>700?1.7:1.2;u=at(p,[[.23,0],[.38,3.5],[.66,3.5],[.78,8],[.83,8],[.97,10.5]]);hd=at(p,[[.1,-1],[.17,0],[.23,0],[.39,6],[.66,6],[.785,9],[.84,9],[.98,11]]);
@@ -336,7 +338,7 @@ function arkhelys(){
       glow.copy(egee).lerp(pourpre,claude).lerp(bronze,pub);
       cards.forEach((q,i)=>{const h=IN.includes(i),up=ease(p,.02+i*.002,.08+i*.002)*intro,k=h?Math.max(up,ask*(1-calmer)):Math.max(up,clamp(wave*1.5-i*.018)),y=.05+k*(LIFT-.05)+(h?.4*ask*(1-calmer):0)+k*Math.sin(t*.9+i*.7)*.03;
         D.position.set(q.x,y,q.z);D.rotation.set(0,Math.PI/2-q.a,0);D.rotateX(k*.95);D.scale.set(1,1,1);D.updateMatrix();iF.setMatrixAt(i,D.matrix);iF.setColorAt(i,h?c.copy(edge).lerp(glow,ask):c.copy(edge).lerp(cold,.5*(1-intro)*(1-wave)));q.m.position.copy(D.position);q.m.quaternion.copy(D.quaternion);
-        if(i===IN[1]){halo.position.set(q.x*.94,y+1.2,q.z*.94);halo.color.copy(glow);halo.intensity=4*ask*(1-.5*pub)}});
+        if(i===IN[0]){halo.position.set(q.x*.94,y+1.2,q.z*.94);halo.color.copy(glow);halo.intensity=4*ask*(1-.5*pub)}});
       hotM.emissive.copy(glow);hotM.emissiveIntensity=.2*ask*(1-.6*pub);faceM.color.copy(white).lerp(cold,.55*(1-intro)*(1-wave));
       const bead=(n,q,size,col,on,z=1)=>{D.position.copy(q);D.rotation.set(0,0,0);D.scale.setScalar(Math.max(.0001,z*size*(.75+.25*on)));D.updateMatrix();iA.setMatrixAt(n,D.matrix);iA.setColorAt(n,c.copy(idle).lerp(col,on))};
       path.forEach((q,i)=>{const a=rot-i*UN;q.q.set(Math.cos(a)*RA,YA,Math.sin(a)*RA);q.l.copy(q.q);q.l.y+=.62+.8*Math.max(0,Math.abs(i-u)-1.7);bead(i,q.q,.23,q.col,clamp((hd-i+.6)/.6)*(1-calmer),1-calmer)});
@@ -347,7 +349,7 @@ function arkhelys(){
       coil.forEach((m,k)=>{const g=clamp((x3-k*NA)/NA);m.visible=g>.01;m.geometry.setDrawRange(0,Math.floor(96*g)*48);m.material.opacity=1-gone});
       give.forEach((m,i)=>{const g=clamp((x3-i-NA)/2);m.visible=g>.01;m.geometry.setDrawRange(0,Math.floor(20*g)*30);m.material.opacity=.55*(1-gone)});
       talk.forEach((q,i)=>{const w=who[i%NA],on=clamp(x3-i)*(1-gone);v.copy(q).applyAxisAngle(UP,sw);bead(15+i,v,(.13+.035*Math.floor(i/NA))*Math.max(on,.001),w.col,on);if(Math.floor(i/NA)===w.k){w.l.copy(v);w.l.y+=.6}});
-      feed.forEach((q,j)=>{const b=cards[q.i];const mid=!wide&&W>700;q.l.set(b.x*(mid?1:1.04),mid?3.3:j%2&&!wide?.55:1.05,mid?b.z*.95:b.z*1.04+.9)});
+      feed.forEach((f,i)=>{const on=ask*(1-ease(p,.24,.3));bead(33+i,f.q,.17*Math.max(on,.001),ME,on);f.l.copy(f.q);f.l.y+=.5});
       for(const q of [iF,iA])q.instanceMatrix.needsUpdate=q.instanceColor.needsUpdate=true;
       seal.rotation.y=Math.atan2(cam.position.x,cam.position.z)*.8+Math.sin(t*.3)*.08;mA.emissiveIntensity=.05+.2*clamp(hd/6);lamp.intensity=34+14*clamp(hd/6);
       let n=0;const dot=(q,z)=>{D.position.copy(q);D.rotation.set(0,0,0);D.scale.setScalar(z);D.updateMatrix();pulse.setMatrixAt(n++,D.matrix)};
@@ -382,7 +384,7 @@ function render(h,p,t){const o=get(h);if(cur!==h){o.stage.prepend(canvas);cur=h}
   size(o.stage);o.update(p,t);const c=o.cam(p);cam.position.copy(c.pos);cam.fov=Math.min(85,fov0+(o.fov||0));cam.updateProjectionMatrix();
   if(!o.free?.(p)){dv.subVectors(c.pos,c.at).applyAxisAngle(UP,(calm?0:Math.sin(t*.25)*o.spin)+mx*.12);dv.y+=my*dv.length()*.05;cam.position.copy(c.at).add(dv)}
   cam.lookAt(c.at);if(o.torch)o.torch.position.copy(cam.position);R.toneMappingExposure=o.exp;if(h!==shH||Math.abs(p-shP)>1e-4){R.shadowMap.needsUpdate=true;shH=h;shP=p}cam.updateMatrixWorld();R.render(o.s,cam);
-  for(const l of o.l){pv.copy(l.q).project(cam);const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H,show=l.f(p)&&pv.z<1&&x>(wide?450:64)&&x<W-60&&y>24&&y<H*(wide?.95:.6);l.e.style.opacity=show?1:0;l.e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}}
+  for(const l of o.l){pv.copy(l.q).project(cam);const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H,show=l.f(p)&&pv.z<1&&x>(wide?450:64)&&x<W-60&&y>24&&y<H*(wide?.95:.66);l.e.style.opacity=show?1:0;l.e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}}
 /* scène la plus visible, et sa progression de 0 à 1 */
 function where(){let best=null,area=0;const vh=innerHeight,sub=document.querySelector('.sub-section.active');
   for(const h of hosts){if(sub&&!sub.contains(h))continue;const b=h.getBoundingClientRect(),v=Math.min(b.bottom,vh)-Math.max(b.top,0);if(b.height&&v>area){area=v;best={h,p:clamp(-b.top/(b.height-h.firstElementChild.clientHeight))}}}
